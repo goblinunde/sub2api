@@ -56,6 +56,32 @@ type RedeemCodeRepository interface {
 	SumPositiveBalanceByUser(ctx context.Context, userID int64) (float64, error)
 }
 
+type RedeemCodeStats struct {
+	TotalCodes            int64            `json:"total_codes"`
+	ActiveCodes           int64            `json:"active_codes"`
+	UsedCodes             int64            `json:"used_codes"`
+	ExpiredCodes          int64            `json:"expired_codes"`
+	TotalValueDistributed float64          `json:"total_value_distributed"`
+	ByType                map[string]int64 `json:"by_type"`
+}
+
+type redeemStatsRepository interface {
+	GetStats(ctx context.Context) (*RedeemCodeStats, error)
+}
+
+func newEmptyRedeemCodeStats() *RedeemCodeStats {
+	return &RedeemCodeStats{
+		ByType: map[string]int64{
+			RedeemTypeBalance:              0,
+			RedeemTypeConcurrency:          0,
+			RedeemTypeSubscription:         0,
+			RedeemTypeInvitation:           0,
+			AdjustmentTypeAdminBalance:     0,
+			AdjustmentTypeAdminConcurrency: 0,
+		},
+	}
+}
+
 // GenerateCodesRequest 生成兑换码请求
 type GenerateCodesRequest struct {
 	Count int     `json:"count"`
@@ -466,18 +492,31 @@ func (s *RedeemService) Delete(ctx context.Context, id int64) error {
 }
 
 // GetStats 获取兑换码统计信息
-func (s *RedeemService) GetStats(ctx context.Context) (map[string]any, error) {
-	// TODO: 实现统计逻辑
-	// 统计未使用、已使用的兑换码数量
-	// 统计总面值等
-
-	stats := map[string]any{
-		"total_codes":  0,
-		"unused_codes": 0,
-		"used_codes":   0,
-		"total_value":  0.0,
+func (s *RedeemService) GetStats(ctx context.Context) (*RedeemCodeStats, error) {
+	if s == nil || s.redeemRepo == nil {
+		return newEmptyRedeemCodeStats(), nil
 	}
 
+	statsRepo, ok := s.redeemRepo.(redeemStatsRepository)
+	if !ok {
+		return newEmptyRedeemCodeStats(), nil
+	}
+
+	stats, err := statsRepo.GetStats(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get redeem code stats: %w", err)
+	}
+	if stats == nil {
+		return newEmptyRedeemCodeStats(), nil
+	}
+	if stats.ByType == nil {
+		stats.ByType = newEmptyRedeemCodeStats().ByType
+	}
+	for codeType, count := range newEmptyRedeemCodeStats().ByType {
+		if _, exists := stats.ByType[codeType]; !exists {
+			stats.ByType[codeType] = count
+		}
+	}
 	return stats, nil
 }
 

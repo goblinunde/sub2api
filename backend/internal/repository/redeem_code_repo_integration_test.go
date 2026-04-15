@@ -342,6 +342,60 @@ func (s *RedeemCodeRepoSuite) TestListByUser_DefaultLimit() {
 	s.Require().Len(codes, 1)
 }
 
+func (s *RedeemCodeRepoSuite) TestGetStats() {
+	_, err := s.client.RedeemCode.Create().
+		SetCode("STAT-BALANCE").
+		SetType(service.RedeemTypeBalance).
+		SetStatus(service.StatusUsed).
+		SetValue(10).
+		SetNotes("").
+		SetValidityDays(30).
+		Save(s.ctx)
+	s.Require().NoError(err)
+
+	_, err = s.client.RedeemCode.Create().
+		SetCode("STAT-CONCURRENCY").
+		SetType(service.RedeemTypeConcurrency).
+		SetStatus(service.StatusUnused).
+		SetValue(3).
+		SetNotes("").
+		SetValidityDays(30).
+		Save(s.ctx)
+	s.Require().NoError(err)
+
+	_, err = s.client.RedeemCode.Create().
+		SetCode("STAT-INVITATION").
+		SetType(service.RedeemTypeInvitation).
+		SetStatus(service.StatusExpired).
+		SetValue(0).
+		SetNotes("").
+		SetValidityDays(30).
+		Save(s.ctx)
+	s.Require().NoError(err)
+
+	_, err = s.client.RedeemCode.Create().
+		SetCode("STAT-ADMIN-BALANCE").
+		SetType(service.AdjustmentTypeAdminBalance).
+		SetStatus(service.StatusUsed).
+		SetValue(5.5).
+		SetNotes("").
+		SetValidityDays(30).
+		Save(s.ctx)
+	s.Require().NoError(err)
+
+	stats, err := s.repo.GetStats(s.ctx)
+	s.Require().NoError(err)
+	s.Require().Equal(int64(4), stats.TotalCodes)
+	s.Require().Equal(int64(1), stats.ActiveCodes)
+	s.Require().Equal(int64(2), stats.UsedCodes)
+	s.Require().Equal(int64(1), stats.ExpiredCodes)
+	s.Require().Equal(15.5, stats.TotalValueDistributed)
+	s.Require().Equal(int64(1), stats.ByType[service.RedeemTypeBalance])
+	s.Require().Equal(int64(1), stats.ByType[service.RedeemTypeConcurrency])
+	s.Require().Equal(int64(1), stats.ByType[service.RedeemTypeInvitation])
+	s.Require().Equal(int64(1), stats.ByType[service.AdjustmentTypeAdminBalance])
+}
+
 // --- Combined original test ---
 
 func (s *RedeemCodeRepoSuite) TestCreateBatch_Filters_Use_Idempotency_ListByUser() {

@@ -293,6 +293,78 @@ func (r *redeemCodeRepository) SumPositiveBalanceByUser(ctx context.Context, use
 	return result[0].Sum, nil
 }
 
+func (r *redeemCodeRepository) GetStats(ctx context.Context) (*service.RedeemCodeStats, error) {
+	stats := &service.RedeemCodeStats{
+		ByType: map[string]int64{
+			service.RedeemTypeBalance:              0,
+			service.RedeemTypeConcurrency:          0,
+			service.RedeemTypeSubscription:         0,
+			service.RedeemTypeInvitation:           0,
+			service.AdjustmentTypeAdminBalance:     0,
+			service.AdjustmentTypeAdminConcurrency: 0,
+		},
+	}
+
+	totalCodes, err := r.client.RedeemCode.Query().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stats.TotalCodes = int64(totalCodes)
+
+	activeCodes, err := r.client.RedeemCode.Query().
+		Where(redeemcode.StatusEQ(service.StatusUnused)).
+		Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stats.ActiveCodes = int64(activeCodes)
+
+	usedCodes, err := r.client.RedeemCode.Query().
+		Where(redeemcode.StatusEQ(service.StatusUsed)).
+		Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stats.UsedCodes = int64(usedCodes)
+
+	expiredCodes, err := r.client.RedeemCode.Query().
+		Where(redeemcode.StatusEQ(service.StatusExpired)).
+		Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stats.ExpiredCodes = int64(expiredCodes)
+
+	var distributed []struct {
+		Sum float64 `json:"sum"`
+	}
+	err = r.client.RedeemCode.Query().
+		Where(
+			redeemcode.StatusEQ(service.StatusUsed),
+			redeemcode.ValueGT(0),
+		).
+		Aggregate(dbent.As(dbent.Sum(redeemcode.FieldValue), "sum")).
+		Scan(ctx, &distributed)
+	if err != nil {
+		return nil, err
+	}
+	if len(distributed) > 0 {
+		stats.TotalValueDistributed = distributed[0].Sum
+	}
+
+	for codeType := range stats.ByType {
+		count, countErr := r.client.RedeemCode.Query().
+			Where(redeemcode.TypeEQ(codeType)).
+			Count(ctx)
+		if countErr != nil {
+			return nil, countErr
+		}
+		stats.ByType[codeType] = int64(count)
+	}
+
+	return stats, nil
+}
+
 func redeemCodeEntityToService(m *dbent.RedeemCode) *service.RedeemCode {
 	if m == nil {
 		return nil

@@ -282,19 +282,27 @@ func (h *RedeemHandler) Expire(c *gin.Context) {
 // GetStats handles getting redeem code statistics
 // GET /api/v1/admin/redeem-codes/stats
 func (h *RedeemHandler) GetStats(c *gin.Context) {
-	// Return mock data for now
-	response.Success(c, gin.H{
-		"total_codes":             0,
-		"active_codes":            0,
-		"used_codes":              0,
-		"expired_codes":           0,
-		"total_value_distributed": 0.0,
-		"by_type": gin.H{
-			"balance":     0,
-			"concurrency": 0,
-			"trial":       0,
-		},
-	})
+	if h.redeemService == nil {
+		response.Success(c, &service.RedeemCodeStats{
+			ByType: map[string]int64{
+				service.RedeemTypeBalance:              0,
+				service.RedeemTypeConcurrency:          0,
+				service.RedeemTypeSubscription:         0,
+				service.RedeemTypeInvitation:           0,
+				service.AdjustmentTypeAdminBalance:     0,
+				service.AdjustmentTypeAdminConcurrency: 0,
+			},
+		})
+		return
+	}
+
+	stats, err := h.redeemService.GetStats(c.Request.Context())
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+
+	response.Success(c, stats)
 }
 
 // Export handles exporting redeem codes to CSV
