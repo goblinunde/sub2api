@@ -120,9 +120,10 @@ type SystemSettings struct {
 	BackendModeEnabled bool `json:"backend_mode_enabled"`
 
 	// Gateway forwarding behavior
-	EnableFingerprintUnification bool `json:"enable_fingerprint_unification"`
-	EnableMetadataPassthrough    bool `json:"enable_metadata_passthrough"`
-	EnableCCHSigning             bool `json:"enable_cch_signing"`
+	EnableFingerprintUnification bool   `json:"enable_fingerprint_unification"`
+	EnableMetadataPassthrough    bool   `json:"enable_metadata_passthrough"`
+	EnableCCHSigning             bool   `json:"enable_cch_signing"`
+	GatewayDefaultXrayInstanceID *int64 `json:"gateway_default_xray_instance_id"`
 
 	// Web Search Emulation
 	WebSearchEmulationEnabled bool `json:"web_search_emulation_enabled"`

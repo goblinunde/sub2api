@@ -25,6 +25,7 @@ import (
 	dbgroup "github.com/Wei-Shaw/sub2api/ent/group"
 	dbpredicate "github.com/Wei-Shaw/sub2api/ent/predicate"
 	dbproxy "github.com/Wei-Shaw/sub2api/ent/proxy"
+	dbxrayinstance "github.com/Wei-Shaw/sub2api/ent/xrayinstance"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
 	"github.com/Wei-Shaw/sub2api/internal/service"
@@ -104,6 +105,9 @@ func (r *accountRepository) Create(ctx context.Context, account *service.Account
 
 	if account.ProxyID != nil {
 		builder.SetProxyID(*account.ProxyID)
+	}
+	if account.XrayInstanceID != nil {
+		builder.SetXrayInstanceID(*account.XrayInstanceID)
 	}
 	if account.LastUsedAt != nil {
 		builder.SetLastUsedAt(*account.LastUsedAt)
@@ -186,6 +190,7 @@ func (r *accountRepository) GetByIDs(ctx context.Context, ids []int64) ([]*servi
 		Query().
 		Where(dbaccount.IDIn(uniqueIDs...)).
 		WithProxy().
+		WithXrayInstance().
 		All(ctx)
 	if err != nil {
 		return nil, err
@@ -216,6 +221,9 @@ func (r *accountRepository) GetByIDs(ctx context.Context, ids []int64) ([]*servi
 		// Prefer the preloaded proxy edge when available.
 		if entAcc.Edges.Proxy != nil {
 			out.Proxy = proxyEntityToService(entAcc.Edges.Proxy)
+		}
+		if entAcc.Edges.XrayInstance != nil {
+			out.XrayInstance = xrayInstanceEntityToService(entAcc.Edges.XrayInstance)
 		}
 
 		if groups, ok := groupsByAccount[entAcc.ID]; ok {
@@ -345,6 +353,11 @@ func (r *accountRepository) Update(ctx context.Context, account *service.Account
 		builder.SetProxyID(*account.ProxyID)
 	} else {
 		builder.ClearProxyID()
+	}
+	if account.XrayInstanceID != nil {
+		builder.SetXrayInstanceID(*account.XrayInstanceID)
+	} else {
+		builder.ClearXrayInstanceID()
 	}
 	if account.LastUsedAt != nil {
 		builder.SetLastUsedAt(*account.LastUsedAt)
@@ -1384,6 +1397,15 @@ func (r *accountRepository) BulkUpdate(ctx context.Context, ids []int64, updates
 			idx++
 		}
 	}
+	if updates.XrayInstanceID != nil {
+		if *updates.XrayInstanceID == 0 {
+			setClauses = append(setClauses, "xray_instance_id = NULL")
+		} else {
+			setClauses = append(setClauses, "xray_instance_id = $"+itoa(idx))
+			args = append(args, *updates.XrayInstanceID)
+			idx++
+		}
+	}
 	if updates.Concurrency != nil {
 		setClauses = append(setClauses, "concurrency = $"+itoa(idx))
 		args = append(args, *updates.Concurrency)
@@ -1549,14 +1571,22 @@ func (r *accountRepository) accountsToService(ctx context.Context, accounts []*d
 
 	accountIDs := make([]int64, 0, len(accounts))
 	proxyIDs := make([]int64, 0, len(accounts))
+	xrayInstanceIDs := make([]int64, 0, len(accounts))
 	for _, acc := range accounts {
 		accountIDs = append(accountIDs, acc.ID)
 		if acc.ProxyID != nil {
 			proxyIDs = append(proxyIDs, *acc.ProxyID)
 		}
+		if acc.XrayInstanceID != nil {
+			xrayInstanceIDs = append(xrayInstanceIDs, *acc.XrayInstanceID)
+		}
 	}
 
 	proxyMap, err := r.loadProxies(ctx, proxyIDs)
+	if err != nil {
+		return nil, err
+	}
+	xrayInstanceMap, err := r.loadXrayInstances(ctx, xrayInstanceIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -1574,6 +1604,11 @@ func (r *accountRepository) accountsToService(ctx context.Context, accounts []*d
 		if acc.ProxyID != nil {
 			if proxy, ok := proxyMap[*acc.ProxyID]; ok {
 				out.Proxy = proxy
+			}
+		}
+		if acc.XrayInstanceID != nil {
+			if instance, ok := xrayInstanceMap[*acc.XrayInstanceID]; ok {
+				out.XrayInstance = instance
 			}
 		}
 		if groups, ok := groupsByAccount[acc.ID]; ok {
@@ -1624,6 +1659,23 @@ func (r *accountRepository) loadProxies(ctx context.Context, proxyIDs []int64) (
 		proxyMap[p.ID] = proxyEntityToService(p)
 	}
 	return proxyMap, nil
+}
+
+func (r *accountRepository) loadXrayInstances(ctx context.Context, ids []int64) (map[int64]*service.XrayInstance, error) {
+	instanceMap := make(map[int64]*service.XrayInstance)
+	if len(ids) == 0 {
+		return instanceMap, nil
+	}
+
+	instances, err := r.client.XrayInstance.Query().Where(dbxrayinstance.IDIn(ids...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, instance := range instances {
+		instanceMap[instance.ID] = xrayInstanceEntityToService(instance)
+	}
+	return instanceMap, nil
 }
 
 func (r *accountRepository) loadAccountGroups(ctx context.Context, accountIDs []int64) (map[int64][]*service.Group, map[int64][]int64, map[int64][]service.AccountGroup, error) {
@@ -1727,6 +1779,7 @@ func accountEntityToService(m *dbent.Account) *service.Account {
 		Credentials:             copyJSONMap(m.Credentials),
 		Extra:                   copyJSONMap(m.Extra),
 		ProxyID:                 m.ProxyID,
+		XrayInstanceID:          m.XrayInstanceID,
 		Concurrency:             m.Concurrency,
 		Priority:                m.Priority,
 		RateMultiplier:          &rateMultiplier,

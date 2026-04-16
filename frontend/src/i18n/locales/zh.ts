@@ -342,6 +342,7 @@ export default {
     groups: '分组管理',
     channels: '渠道管理',
     subscriptions: '订阅管理',
+    xraySubscriptions: '机场订阅',
     accounts: '账号管理',
     proxies: 'IP管理',
     redeemCodes: '兑换码',
@@ -2082,6 +2083,152 @@ export default {
         },
         tip: '提示：订阅分组下拉列表中只会显示计费类型为「订阅」且状态为「正常」的分组。如果没有可选项，请先到分组管理中创建。'
       }
+    },
+
+    xraySubscriptions: {
+      title: '机场订阅',
+      introTag: 'Xray',
+      heroDescription: '在同一页面管理远程 Xray 订阅源、解析后的节点列表，以及本地 Xray 运行实例。',
+      summary: {
+        subscriptions: '订阅源',
+        nodes: '节点数',
+        instances: '实例数',
+        defaultInstance: '默认实例',
+        none: '未设置'
+      },
+      unavailable: {
+        title: 'Xray 管理 API 暂不可用',
+        description: '当前运行中的后端进程还没有暴露 /api/v1/admin/xray 路由。请用匹配当前代码的后端重新启动或重新部署后，再使用这个页面。'
+      },
+      actions: {
+        openSettings: '查看系统设置',
+        openBillingSubscriptions: '打开原订阅管理',
+        sync: '同步',
+        start: '启动',
+        stop: '停止',
+        setDefault: '设为默认'
+      },
+      subscriptions: {
+        title: '订阅源管理',
+        description: '维护远程订阅地址，并同步解析后的节点列表。',
+        create: '新建订阅',
+        createTitle: '新建 Xray 订阅',
+        editTitle: '编辑 Xray 订阅',
+        emptyTitle: '还没有 Xray 订阅源',
+        emptyDescription: '先添加一个订阅 URL，再同步节点并创建运行实例。',
+        table: {
+          sync: '同步状态',
+          nodes: '节点数',
+          interval: '刷新频率'
+        },
+        everyMinutes: '每 {count} 分钟',
+        details: {
+          url: '订阅地址',
+          userAgent: 'User-Agent',
+          syncStatus: '最近同步',
+          lastError: '最近错误'
+        },
+        noError: '暂无同步错误',
+        form: {
+          url: '订阅 URL',
+          userAgent: 'User-Agent',
+          refreshInterval: '刷新间隔（分钟）',
+          enabled: '启用此订阅'
+        }
+      },
+      nodes: {
+        title: '节点详情',
+        total: '{count} 个节点',
+        emptyTitle: '请选择一个订阅源',
+        emptyDescription: '选择左侧订阅后即可查看解析出的节点。',
+        emptyForSubscriptionTitle: '该订阅暂无节点',
+        emptyForSubscriptionDescription: '先执行同步，再查看节点列表。',
+        table: {
+          protocol: '协议',
+          server: '服务器',
+          security: '安全配置'
+        },
+        rawLink: '原始链接',
+        metadata: '元数据',
+        noMetadata: '暂无元数据',
+        tlsEnabled: 'TLS',
+        tlsDisabled: '无 TLS'
+      },
+      instances: {
+        title: '运行实例',
+        description: '基于已解析节点创建本地 socks5 Xray 实例。',
+        create: '新建实例',
+        createTitle: '新建 Xray 实例',
+        editTitle: '编辑 Xray 实例',
+        emptyTitle: '还没有运行实例',
+        emptyDescription: '至少导入一个节点后，才能创建本地运行实例。',
+        table: {
+          node: '节点',
+          listen: '监听地址',
+          flags: '标记'
+        },
+        defaultBadge: '默认',
+        noError: '暂无运行错误',
+        autoStartEnabled: '自动启动',
+        autoStartDisabled: '手动启动',
+        form: {
+          node: '节点',
+          listenHost: '监听主机',
+          listenPort: '监听端口',
+          inboundType: '入站类型',
+          enabled: '启用此实例',
+          autoStart: '自动启动',
+          isDefault: '创建后设为默认实例'
+        }
+      },
+      status: {
+        sync: {
+          never: '从未同步',
+          success: '同步成功',
+          error: '同步失败'
+        },
+        instance: {
+          stopped: '已停止',
+          starting: '启动中',
+          running: '运行中',
+          error: '异常',
+          stopping: '停止中'
+        }
+      },
+      confirm: {
+        deleteSubscriptionTitle: '删除订阅',
+        deleteSubscriptionMessage: '确定删除订阅“{name}”以及关联的节点和实例吗？',
+        deleteInstanceTitle: '删除实例',
+        deleteInstanceMessage: '确定删除运行实例“{name}”吗？'
+      },
+      validation: {
+        subscriptionNameRequired: '请输入订阅名称',
+        subscriptionUrlRequired: '请输入订阅 URL',
+        refreshIntervalInvalid: '刷新间隔必须大于 0',
+        instanceNameRequired: '请输入实例名称',
+        instanceNodeRequired: '请选择一个节点',
+        listenHostRequired: '请输入监听主机',
+        listenPortInvalid: '监听端口必须大于 0'
+      },
+      messages: {
+        loadFailed: '加载 Xray 资源失败',
+        subscriptionCreated: '订阅创建成功',
+        subscriptionUpdated: '订阅更新成功',
+        subscriptionDeleted: '订阅删除成功',
+        subscriptionSaveFailed: '保存订阅失败',
+        subscriptionDeleteFailed: '删除订阅失败',
+        subscriptionSynced: '订阅同步成功',
+        subscriptionSyncFailed: '订阅同步失败',
+        instanceCreated: '实例创建成功',
+        instanceUpdated: '实例更新成功',
+        instanceDeleted: '实例删除成功',
+        instanceSaveFailed: '保存实例失败',
+        instanceDeleteFailed: '删除实例失败',
+        instanceStarted: '实例启动成功',
+        instanceStopped: '实例停止成功',
+        defaultInstanceSet: '默认实例已更新',
+        instanceActionFailed: '更新实例状态失败'
+      },
     },
 
     // Accounts Management
@@ -4574,6 +4721,14 @@ export default {
         description: '控制 API Key 的调度行为',
         allowUngroupedKey: '允许未分组 Key 调度',
         allowUngroupedKeyHint: '关闭后，未分配到任何分组的 API Key 将无法发起请求（返回 403）。建议保持关闭以确保所有 Key 都归属明确的分组。'
+      },
+      managedOutbound: {
+        title: '托管出站默认值',
+        description: '为未单独绑定 Xray 实例的账号配置默认出站路由',
+        defaultXrayInstanceId: '默认 Xray 实例 ID',
+        defaultXrayInstanceIdPlaceholder: '0',
+        defaultXrayInstanceIdHint:
+          '大于 0 时，网关会尝试将该实例作为未设置 xray_instance_id 的账号的默认 Xray 出站。留空或设置为 0 表示关闭。'
       },
       gatewayForwarding: {
         title: '请求转发行为',

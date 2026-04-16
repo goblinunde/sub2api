@@ -223,3 +223,21 @@ func TestSettingService_UpdateSettings_TablePreferences(t *testing.T) {
 	require.Equal(t, "1000", repo.updates[SettingKeyTableDefaultPageSize])
 	require.Equal(t, "[20,100]", repo.updates[SettingKeyTablePageSizeOptions])
 }
+
+func TestSettingService_UpdateSettings_GatewayDefaultXrayInstanceID(t *testing.T) {
+	repo := &settingUpdateRepoStub{}
+	svc := NewSettingService(repo, &config.Config{})
+
+	id := int64(42)
+	err := svc.UpdateSettings(context.Background(), &SystemSettings{
+		GatewayDefaultXrayInstanceID: &id,
+	})
+	require.NoError(t, err)
+	require.Equal(t, "42", repo.updates[SettingKeyGatewayDefaultXrayInstanceID])
+
+	err = svc.UpdateSettings(context.Background(), &SystemSettings{
+		GatewayDefaultXrayInstanceID: nil,
+	})
+	require.NoError(t, err)
+	require.Equal(t, "", repo.updates[SettingKeyGatewayDefaultXrayInstanceID])
+}

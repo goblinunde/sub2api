@@ -32,6 +32,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
+	"github.com/Wei-Shaw/sub2api/ent/xrayinstance"
+	"github.com/Wei-Shaw/sub2api/ent/xraynode"
+	"github.com/Wei-Shaw/sub2api/ent/xraysubscription"
 	"github.com/Wei-Shaw/sub2api/internal/domain"
 )
 
@@ -214,33 +217,33 @@ func init() {
 	// account.DefaultExtra holds the default value on creation for the extra field.
 	account.DefaultExtra = accountDescExtra.Default.(func() map[string]interface{})
 	// accountDescConcurrency is the schema descriptor for concurrency field.
-	accountDescConcurrency := accountFields[7].Descriptor()
+	accountDescConcurrency := accountFields[8].Descriptor()
 	// account.DefaultConcurrency holds the default value on creation for the concurrency field.
 	account.DefaultConcurrency = accountDescConcurrency.Default.(int)
 	// accountDescPriority is the schema descriptor for priority field.
-	accountDescPriority := accountFields[9].Descriptor()
+	accountDescPriority := accountFields[10].Descriptor()
 	// account.DefaultPriority holds the default value on creation for the priority field.
 	account.DefaultPriority = accountDescPriority.Default.(int)
 	// accountDescRateMultiplier is the schema descriptor for rate_multiplier field.
-	accountDescRateMultiplier := accountFields[10].Descriptor()
+	accountDescRateMultiplier := accountFields[11].Descriptor()
 	// account.DefaultRateMultiplier holds the default value on creation for the rate_multiplier field.
 	account.DefaultRateMultiplier = accountDescRateMultiplier.Default.(float64)
 	// accountDescStatus is the schema descriptor for status field.
-	accountDescStatus := accountFields[11].Descriptor()
+	accountDescStatus := accountFields[12].Descriptor()
 	// account.DefaultStatus holds the default value on creation for the status field.
 	account.DefaultStatus = accountDescStatus.Default.(string)
 	// account.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	account.StatusValidator = accountDescStatus.Validators[0].(func(string) error)
 	// accountDescAutoPauseOnExpired is the schema descriptor for auto_pause_on_expired field.
-	accountDescAutoPauseOnExpired := accountFields[15].Descriptor()
+	accountDescAutoPauseOnExpired := accountFields[16].Descriptor()
 	// account.DefaultAutoPauseOnExpired holds the default value on creation for the auto_pause_on_expired field.
 	account.DefaultAutoPauseOnExpired = accountDescAutoPauseOnExpired.Default.(bool)
 	// accountDescSchedulable is the schema descriptor for schedulable field.
-	accountDescSchedulable := accountFields[16].Descriptor()
+	accountDescSchedulable := accountFields[17].Descriptor()
 	// account.DefaultSchedulable holds the default value on creation for the schedulable field.
 	account.DefaultSchedulable = accountDescSchedulable.Default.(bool)
 	// accountDescSessionWindowStatus is the schema descriptor for session_window_status field.
-	accountDescSessionWindowStatus := accountFields[24].Descriptor()
+	accountDescSessionWindowStatus := accountFields[25].Descriptor()
 	// account.SessionWindowStatusValidator is a validator for the "session_window_status" field. It is called by the builders before save.
 	account.SessionWindowStatusValidator = accountDescSessionWindowStatus.Validators[0].(func(string) error)
 	accountgroupFields := schema.AccountGroup{}.Fields()
@@ -1482,6 +1485,241 @@ func init() {
 	usersubscriptionDescAssignedAt := usersubscriptionFields[12].Descriptor()
 	// usersubscription.DefaultAssignedAt holds the default value on creation for the assigned_at field.
 	usersubscription.DefaultAssignedAt = usersubscriptionDescAssignedAt.Default.(func() time.Time)
+	xrayinstanceMixin := schema.XrayInstance{}.Mixin()
+	xrayinstanceMixinFields0 := xrayinstanceMixin[0].Fields()
+	_ = xrayinstanceMixinFields0
+	xrayinstanceFields := schema.XrayInstance{}.Fields()
+	_ = xrayinstanceFields
+	// xrayinstanceDescCreatedAt is the schema descriptor for created_at field.
+	xrayinstanceDescCreatedAt := xrayinstanceMixinFields0[0].Descriptor()
+	// xrayinstance.DefaultCreatedAt holds the default value on creation for the created_at field.
+	xrayinstance.DefaultCreatedAt = xrayinstanceDescCreatedAt.Default.(func() time.Time)
+	// xrayinstanceDescUpdatedAt is the schema descriptor for updated_at field.
+	xrayinstanceDescUpdatedAt := xrayinstanceMixinFields0[1].Descriptor()
+	// xrayinstance.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	xrayinstance.DefaultUpdatedAt = xrayinstanceDescUpdatedAt.Default.(func() time.Time)
+	// xrayinstance.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	xrayinstance.UpdateDefaultUpdatedAt = xrayinstanceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// xrayinstanceDescName is the schema descriptor for name field.
+	xrayinstanceDescName := xrayinstanceFields[1].Descriptor()
+	// xrayinstance.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	xrayinstance.NameValidator = func() func(string) error {
+		validators := xrayinstanceDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xrayinstanceDescEnabled is the schema descriptor for enabled field.
+	xrayinstanceDescEnabled := xrayinstanceFields[2].Descriptor()
+	// xrayinstance.DefaultEnabled holds the default value on creation for the enabled field.
+	xrayinstance.DefaultEnabled = xrayinstanceDescEnabled.Default.(bool)
+	// xrayinstanceDescIsDefault is the schema descriptor for is_default field.
+	xrayinstanceDescIsDefault := xrayinstanceFields[3].Descriptor()
+	// xrayinstance.DefaultIsDefault holds the default value on creation for the is_default field.
+	xrayinstance.DefaultIsDefault = xrayinstanceDescIsDefault.Default.(bool)
+	// xrayinstanceDescListenHost is the schema descriptor for listen_host field.
+	xrayinstanceDescListenHost := xrayinstanceFields[4].Descriptor()
+	// xrayinstance.DefaultListenHost holds the default value on creation for the listen_host field.
+	xrayinstance.DefaultListenHost = xrayinstanceDescListenHost.Default.(string)
+	// xrayinstance.ListenHostValidator is a validator for the "listen_host" field. It is called by the builders before save.
+	xrayinstance.ListenHostValidator = xrayinstanceDescListenHost.Validators[0].(func(string) error)
+	// xrayinstanceDescInboundType is the schema descriptor for inbound_type field.
+	xrayinstanceDescInboundType := xrayinstanceFields[6].Descriptor()
+	// xrayinstance.DefaultInboundType holds the default value on creation for the inbound_type field.
+	xrayinstance.DefaultInboundType = xrayinstanceDescInboundType.Default.(string)
+	// xrayinstance.InboundTypeValidator is a validator for the "inbound_type" field. It is called by the builders before save.
+	xrayinstance.InboundTypeValidator = xrayinstanceDescInboundType.Validators[0].(func(string) error)
+	// xrayinstanceDescStatus is the schema descriptor for status field.
+	xrayinstanceDescStatus := xrayinstanceFields[7].Descriptor()
+	// xrayinstance.DefaultStatus holds the default value on creation for the status field.
+	xrayinstance.DefaultStatus = xrayinstanceDescStatus.Default.(string)
+	// xrayinstance.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	xrayinstance.StatusValidator = xrayinstanceDescStatus.Validators[0].(func(string) error)
+	// xrayinstanceDescAutoStart is the schema descriptor for auto_start field.
+	xrayinstanceDescAutoStart := xrayinstanceFields[14].Descriptor()
+	// xrayinstance.DefaultAutoStart holds the default value on creation for the auto_start field.
+	xrayinstance.DefaultAutoStart = xrayinstanceDescAutoStart.Default.(bool)
+	xraynodeMixin := schema.XrayNode{}.Mixin()
+	xraynodeMixinFields0 := xraynodeMixin[0].Fields()
+	_ = xraynodeMixinFields0
+	xraynodeFields := schema.XrayNode{}.Fields()
+	_ = xraynodeFields
+	// xraynodeDescCreatedAt is the schema descriptor for created_at field.
+	xraynodeDescCreatedAt := xraynodeMixinFields0[0].Descriptor()
+	// xraynode.DefaultCreatedAt holds the default value on creation for the created_at field.
+	xraynode.DefaultCreatedAt = xraynodeDescCreatedAt.Default.(func() time.Time)
+	// xraynodeDescUpdatedAt is the schema descriptor for updated_at field.
+	xraynodeDescUpdatedAt := xraynodeMixinFields0[1].Descriptor()
+	// xraynode.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	xraynode.DefaultUpdatedAt = xraynodeDescUpdatedAt.Default.(func() time.Time)
+	// xraynode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	xraynode.UpdateDefaultUpdatedAt = xraynodeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// xraynodeDescName is the schema descriptor for name field.
+	xraynodeDescName := xraynodeFields[1].Descriptor()
+	// xraynode.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	xraynode.NameValidator = func() func(string) error {
+		validators := xraynodeDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xraynodeDescProtocol is the schema descriptor for protocol field.
+	xraynodeDescProtocol := xraynodeFields[2].Descriptor()
+	// xraynode.ProtocolValidator is a validator for the "protocol" field. It is called by the builders before save.
+	xraynode.ProtocolValidator = func() func(string) error {
+		validators := xraynodeDescProtocol.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(protocol string) error {
+			for _, fn := range fns {
+				if err := fn(protocol); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xraynodeDescServer is the schema descriptor for server field.
+	xraynodeDescServer := xraynodeFields[3].Descriptor()
+	// xraynode.ServerValidator is a validator for the "server" field. It is called by the builders before save.
+	xraynode.ServerValidator = func() func(string) error {
+		validators := xraynodeDescServer.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(server string) error {
+			for _, fn := range fns {
+				if err := fn(server); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xraynodeDescRawLink is the schema descriptor for raw_link field.
+	xraynodeDescRawLink := xraynodeFields[5].Descriptor()
+	// xraynode.RawLinkValidator is a validator for the "raw_link" field. It is called by the builders before save.
+	xraynode.RawLinkValidator = xraynodeDescRawLink.Validators[0].(func(string) error)
+	// xraynodeDescNodeHash is the schema descriptor for node_hash field.
+	xraynodeDescNodeHash := xraynodeFields[6].Descriptor()
+	// xraynode.NodeHashValidator is a validator for the "node_hash" field. It is called by the builders before save.
+	xraynode.NodeHashValidator = func() func(string) error {
+		validators := xraynodeDescNodeHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(node_hash string) error {
+			for _, fn := range fns {
+				if err := fn(node_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xraynodeDescEnabled is the schema descriptor for enabled field.
+	xraynodeDescEnabled := xraynodeFields[7].Descriptor()
+	// xraynode.DefaultEnabled holds the default value on creation for the enabled field.
+	xraynode.DefaultEnabled = xraynodeDescEnabled.Default.(bool)
+	// xraynodeDescTLSEnabled is the schema descriptor for tls_enabled field.
+	xraynodeDescTLSEnabled := xraynodeFields[8].Descriptor()
+	// xraynode.DefaultTLSEnabled holds the default value on creation for the tls_enabled field.
+	xraynode.DefaultTLSEnabled = xraynodeDescTLSEnabled.Default.(bool)
+	// xraynodeDescNetwork is the schema descriptor for network field.
+	xraynodeDescNetwork := xraynodeFields[9].Descriptor()
+	// xraynode.DefaultNetwork holds the default value on creation for the network field.
+	xraynode.DefaultNetwork = xraynodeDescNetwork.Default.(string)
+	// xraynode.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
+	xraynode.NetworkValidator = xraynodeDescNetwork.Validators[0].(func(string) error)
+	// xraynodeDescSecurityMode is the schema descriptor for security_mode field.
+	xraynodeDescSecurityMode := xraynodeFields[10].Descriptor()
+	// xraynode.DefaultSecurityMode holds the default value on creation for the security_mode field.
+	xraynode.DefaultSecurityMode = xraynodeDescSecurityMode.Default.(string)
+	// xraynode.SecurityModeValidator is a validator for the "security_mode" field. It is called by the builders before save.
+	xraynode.SecurityModeValidator = xraynodeDescSecurityMode.Validators[0].(func(string) error)
+	// xraynodeDescMetadataJSON is the schema descriptor for metadata_json field.
+	xraynodeDescMetadataJSON := xraynodeFields[11].Descriptor()
+	// xraynode.DefaultMetadataJSON holds the default value on creation for the metadata_json field.
+	xraynode.DefaultMetadataJSON = xraynodeDescMetadataJSON.Default.(func() map[string]interface{})
+	xraysubscriptionMixin := schema.XraySubscription{}.Mixin()
+	xraysubscriptionMixinFields0 := xraysubscriptionMixin[0].Fields()
+	_ = xraysubscriptionMixinFields0
+	xraysubscriptionFields := schema.XraySubscription{}.Fields()
+	_ = xraysubscriptionFields
+	// xraysubscriptionDescCreatedAt is the schema descriptor for created_at field.
+	xraysubscriptionDescCreatedAt := xraysubscriptionMixinFields0[0].Descriptor()
+	// xraysubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
+	xraysubscription.DefaultCreatedAt = xraysubscriptionDescCreatedAt.Default.(func() time.Time)
+	// xraysubscriptionDescUpdatedAt is the schema descriptor for updated_at field.
+	xraysubscriptionDescUpdatedAt := xraysubscriptionMixinFields0[1].Descriptor()
+	// xraysubscription.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	xraysubscription.DefaultUpdatedAt = xraysubscriptionDescUpdatedAt.Default.(func() time.Time)
+	// xraysubscription.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	xraysubscription.UpdateDefaultUpdatedAt = xraysubscriptionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// xraysubscriptionDescName is the schema descriptor for name field.
+	xraysubscriptionDescName := xraysubscriptionFields[0].Descriptor()
+	// xraysubscription.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	xraysubscription.NameValidator = func() func(string) error {
+		validators := xraysubscriptionDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// xraysubscriptionDescURL is the schema descriptor for url field.
+	xraysubscriptionDescURL := xraysubscriptionFields[1].Descriptor()
+	// xraysubscription.URLValidator is a validator for the "url" field. It is called by the builders before save.
+	xraysubscription.URLValidator = xraysubscriptionDescURL.Validators[0].(func(string) error)
+	// xraysubscriptionDescEnabled is the schema descriptor for enabled field.
+	xraysubscriptionDescEnabled := xraysubscriptionFields[2].Descriptor()
+	// xraysubscription.DefaultEnabled holds the default value on creation for the enabled field.
+	xraysubscription.DefaultEnabled = xraysubscriptionDescEnabled.Default.(bool)
+	// xraysubscriptionDescUserAgent is the schema descriptor for user_agent field.
+	xraysubscriptionDescUserAgent := xraysubscriptionFields[3].Descriptor()
+	// xraysubscription.DefaultUserAgent holds the default value on creation for the user_agent field.
+	xraysubscription.DefaultUserAgent = xraysubscriptionDescUserAgent.Default.(string)
+	// xraysubscription.UserAgentValidator is a validator for the "user_agent" field. It is called by the builders before save.
+	xraysubscription.UserAgentValidator = xraysubscriptionDescUserAgent.Validators[0].(func(string) error)
+	// xraysubscriptionDescRefreshIntervalMinutes is the schema descriptor for refresh_interval_minutes field.
+	xraysubscriptionDescRefreshIntervalMinutes := xraysubscriptionFields[4].Descriptor()
+	// xraysubscription.DefaultRefreshIntervalMinutes holds the default value on creation for the refresh_interval_minutes field.
+	xraysubscription.DefaultRefreshIntervalMinutes = xraysubscriptionDescRefreshIntervalMinutes.Default.(int)
+	// xraysubscriptionDescLastSyncStatus is the schema descriptor for last_sync_status field.
+	xraysubscriptionDescLastSyncStatus := xraysubscriptionFields[6].Descriptor()
+	// xraysubscription.DefaultLastSyncStatus holds the default value on creation for the last_sync_status field.
+	xraysubscription.DefaultLastSyncStatus = xraysubscriptionDescLastSyncStatus.Default.(string)
+	// xraysubscription.LastSyncStatusValidator is a validator for the "last_sync_status" field. It is called by the builders before save.
+	xraysubscription.LastSyncStatusValidator = xraysubscriptionDescLastSyncStatus.Validators[0].(func(string) error)
 }
 
 const (

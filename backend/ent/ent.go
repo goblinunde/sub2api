@@ -38,6 +38,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
+	"github.com/Wei-Shaw/sub2api/ent/xrayinstance"
+	"github.com/Wei-Shaw/sub2api/ent/xraynode"
+	"github.com/Wei-Shaw/sub2api/ent/xraysubscription"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -124,6 +127,9 @@ func checkColumn(t, c string) error {
 			userattributedefinition.Table: userattributedefinition.ValidColumn,
 			userattributevalue.Table:      userattributevalue.ValidColumn,
 			usersubscription.Table:        usersubscription.ValidColumn,
+			xrayinstance.Table:            xrayinstance.ValidColumn,
+			xraynode.Table:                xraynode.ValidColumn,
+			xraysubscription.Table:        xraysubscription.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

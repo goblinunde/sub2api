@@ -35,6 +35,8 @@ const (
 	FieldExtra = "extra"
 	// FieldProxyID holds the string denoting the proxy_id field in the database.
 	FieldProxyID = "proxy_id"
+	// FieldXrayInstanceID holds the string denoting the xray_instance_id field in the database.
+	FieldXrayInstanceID = "xray_instance_id"
 	// FieldConcurrency holds the string denoting the concurrency field in the database.
 	FieldConcurrency = "concurrency"
 	// FieldLoadFactor holds the string denoting the load_factor field in the database.
@@ -75,6 +77,8 @@ const (
 	EdgeGroups = "groups"
 	// EdgeProxy holds the string denoting the proxy edge name in mutations.
 	EdgeProxy = "proxy"
+	// EdgeXrayInstance holds the string denoting the xray_instance edge name in mutations.
+	EdgeXrayInstance = "xray_instance"
 	// EdgeUsageLogs holds the string denoting the usage_logs edge name in mutations.
 	EdgeUsageLogs = "usage_logs"
 	// EdgeAccountGroups holds the string denoting the account_groups edge name in mutations.
@@ -93,6 +97,13 @@ const (
 	ProxyInverseTable = "proxies"
 	// ProxyColumn is the table column denoting the proxy relation/edge.
 	ProxyColumn = "proxy_id"
+	// XrayInstanceTable is the table that holds the xray_instance relation/edge.
+	XrayInstanceTable = "accounts"
+	// XrayInstanceInverseTable is the table name for the XrayInstance entity.
+	// It exists in this package in order to avoid circular dependency with the "xrayinstance" package.
+	XrayInstanceInverseTable = "xray_instances"
+	// XrayInstanceColumn is the table column denoting the xray_instance relation/edge.
+	XrayInstanceColumn = "xray_instance_id"
 	// UsageLogsTable is the table that holds the usage_logs relation/edge.
 	UsageLogsTable = "usage_logs"
 	// UsageLogsInverseTable is the table name for the UsageLog entity.
@@ -122,6 +133,7 @@ var Columns = []string{
 	FieldCredentials,
 	FieldExtra,
 	FieldProxyID,
+	FieldXrayInstanceID,
 	FieldConcurrency,
 	FieldLoadFactor,
 	FieldPriority,
@@ -142,6 +154,12 @@ var Columns = []string{
 	FieldSessionWindowStatus,
 }
 
+// ForeignKeys holds the SQL foreign-keys that are owned by the "accounts"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"xray_instance_accounts",
+}
+
 var (
 	// GroupsPrimaryKey and GroupsColumn2 are the table columns denoting the
 	// primary key for the groups relation (M2M).
@@ -152,6 +170,11 @@ var (
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -246,6 +269,11 @@ func ByType(opts ...sql.OrderTermOption) OrderOption {
 // ByProxyID orders the results by the proxy_id field.
 func ByProxyID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProxyID, opts...).ToFunc()
+}
+
+// ByXrayInstanceID orders the results by the xray_instance_id field.
+func ByXrayInstanceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldXrayInstanceID, opts...).ToFunc()
 }
 
 // ByConcurrency orders the results by the concurrency field.
@@ -359,6 +387,13 @@ func ByProxyField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByXrayInstanceField orders the results by xray_instance field.
+func ByXrayInstanceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newXrayInstanceStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByUsageLogsCount orders the results by usage_logs count.
 func ByUsageLogsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -398,6 +433,13 @@ func newProxyStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProxyInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, ProxyTable, ProxyColumn),
+	)
+}
+func newXrayInstanceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(XrayInstanceInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, XrayInstanceTable, XrayInstanceColumn),
 	)
 }
 func newUsageLogsStep() *sqlgraph.Step {

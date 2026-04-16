@@ -15,6 +15,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/proxy"
 	"github.com/Wei-Shaw/sub2api/ent/usagelog"
+	"github.com/Wei-Shaw/sub2api/ent/xrayinstance"
 )
 
 // AccountCreate is the builder for creating a Account entity.
@@ -121,6 +122,20 @@ func (_c *AccountCreate) SetProxyID(v int64) *AccountCreate {
 func (_c *AccountCreate) SetNillableProxyID(v *int64) *AccountCreate {
 	if v != nil {
 		_c.SetProxyID(*v)
+	}
+	return _c
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (_c *AccountCreate) SetXrayInstanceID(v int64) *AccountCreate {
+	_c.mutation.SetXrayInstanceID(v)
+	return _c
+}
+
+// SetNillableXrayInstanceID sets the "xray_instance_id" field if the given value is not nil.
+func (_c *AccountCreate) SetNillableXrayInstanceID(v *int64) *AccountCreate {
+	if v != nil {
+		_c.SetXrayInstanceID(*v)
 	}
 	return _c
 }
@@ -395,6 +410,11 @@ func (_c *AccountCreate) AddGroups(v ...*Group) *AccountCreate {
 // SetProxy sets the "proxy" edge to the Proxy entity.
 func (_c *AccountCreate) SetProxy(v *Proxy) *AccountCreate {
 	return _c.SetProxyID(v.ID)
+}
+
+// SetXrayInstance sets the "xray_instance" edge to the XrayInstance entity.
+func (_c *AccountCreate) SetXrayInstance(v *XrayInstance) *AccountCreate {
+	return _c.SetXrayInstanceID(v.ID)
 }
 
 // AddUsageLogIDs adds the "usage_logs" edge to the UsageLog entity by IDs.
@@ -742,6 +762,23 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		_node.ProxyID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.XrayInstanceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   account.XrayInstanceTable,
+			Columns: []string{account.XrayInstanceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(xrayinstance.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.XrayInstanceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.UsageLogsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -933,6 +970,24 @@ func (u *AccountUpsert) UpdateProxyID() *AccountUpsert {
 // ClearProxyID clears the value of the "proxy_id" field.
 func (u *AccountUpsert) ClearProxyID() *AccountUpsert {
 	u.SetNull(account.FieldProxyID)
+	return u
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (u *AccountUpsert) SetXrayInstanceID(v int64) *AccountUpsert {
+	u.Set(account.FieldXrayInstanceID, v)
+	return u
+}
+
+// UpdateXrayInstanceID sets the "xray_instance_id" field to the value that was provided on create.
+func (u *AccountUpsert) UpdateXrayInstanceID() *AccountUpsert {
+	u.SetExcluded(account.FieldXrayInstanceID)
+	return u
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (u *AccountUpsert) ClearXrayInstanceID() *AccountUpsert {
+	u.SetNull(account.FieldXrayInstanceID)
 	return u
 }
 
@@ -1437,6 +1492,27 @@ func (u *AccountUpsertOne) UpdateProxyID() *AccountUpsertOne {
 func (u *AccountUpsertOne) ClearProxyID() *AccountUpsertOne {
 	return u.Update(func(s *AccountUpsert) {
 		s.ClearProxyID()
+	})
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (u *AccountUpsertOne) SetXrayInstanceID(v int64) *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetXrayInstanceID(v)
+	})
+}
+
+// UpdateXrayInstanceID sets the "xray_instance_id" field to the value that was provided on create.
+func (u *AccountUpsertOne) UpdateXrayInstanceID() *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdateXrayInstanceID()
+	})
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (u *AccountUpsertOne) ClearXrayInstanceID() *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.ClearXrayInstanceID()
 	})
 }
 
@@ -2159,6 +2235,27 @@ func (u *AccountUpsertBulk) UpdateProxyID() *AccountUpsertBulk {
 func (u *AccountUpsertBulk) ClearProxyID() *AccountUpsertBulk {
 	return u.Update(func(s *AccountUpsert) {
 		s.ClearProxyID()
+	})
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (u *AccountUpsertBulk) SetXrayInstanceID(v int64) *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetXrayInstanceID(v)
+	})
+}
+
+// UpdateXrayInstanceID sets the "xray_instance_id" field to the value that was provided on create.
+func (u *AccountUpsertBulk) UpdateXrayInstanceID() *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdateXrayInstanceID()
+	})
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (u *AccountUpsertBulk) ClearXrayInstanceID() *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.ClearXrayInstanceID()
 	})
 }
 

@@ -81,6 +81,7 @@ type AccountRepository interface {
 type AccountBulkUpdate struct {
 	Name           *string
 	ProxyID        *int64
+	XrayInstanceID *int64
 	Concurrency    *int
 	Priority       *int
 	RateMultiplier *float64
@@ -100,6 +101,7 @@ type CreateAccountRequest struct {
 	Credentials        map[string]any `json:"credentials"`
 	Extra              map[string]any `json:"extra"`
 	ProxyID            *int64         `json:"proxy_id"`
+	XrayInstanceID     *int64         `json:"xray_instance_id"`
 	Concurrency        int            `json:"concurrency"`
 	Priority           int            `json:"priority"`
 	GroupIDs           []int64        `json:"group_ids"`
@@ -114,6 +116,7 @@ type UpdateAccountRequest struct {
 	Credentials        *map[string]any `json:"credentials"`
 	Extra              *map[string]any `json:"extra"`
 	ProxyID            *int64          `json:"proxy_id"`
+	XrayInstanceID     *int64          `json:"xray_instance_id"`
 	Concurrency        *int            `json:"concurrency"`
 	Priority           *int            `json:"priority"`
 	Status             *string         `json:"status"`
@@ -151,17 +154,18 @@ func (s *AccountService) Create(ctx context.Context, req CreateAccountRequest) (
 
 	// 创建账号
 	account := &Account{
-		Name:        req.Name,
-		Notes:       normalizeAccountNotes(req.Notes),
-		Platform:    req.Platform,
-		Type:        req.Type,
-		Credentials: req.Credentials,
-		Extra:       req.Extra,
-		ProxyID:     req.ProxyID,
-		Concurrency: req.Concurrency,
-		Priority:    req.Priority,
-		Status:      StatusActive,
-		ExpiresAt:   req.ExpiresAt,
+		Name:           req.Name,
+		Notes:          normalizeAccountNotes(req.Notes),
+		Platform:       req.Platform,
+		Type:           req.Type,
+		Credentials:    req.Credentials,
+		Extra:          req.Extra,
+		ProxyID:        req.ProxyID,
+		XrayInstanceID: req.XrayInstanceID,
+		Concurrency:    req.Concurrency,
+		Priority:       req.Priority,
+		Status:         StatusActive,
+		ExpiresAt:      req.ExpiresAt,
 	}
 	if req.AutoPauseOnExpired != nil {
 		account.AutoPauseOnExpired = *req.AutoPauseOnExpired
@@ -257,6 +261,9 @@ func (s *AccountService) Update(ctx context.Context, id int64, req UpdateAccount
 
 	if req.ProxyID != nil {
 		account.ProxyID = req.ProxyID
+	}
+	if req.XrayInstanceID != nil {
+		account.XrayInstanceID = req.XrayInstanceID
 	}
 
 	if req.Concurrency != nil {

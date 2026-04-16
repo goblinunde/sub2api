@@ -124,6 +124,8 @@ var (
 		{Name: "session_window_end", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "session_window_status", Type: field.TypeString, Nullable: true, Size: 20},
 		{Name: "proxy_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "xray_instance_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "xray_instance_accounts", Type: field.TypeInt64, Nullable: true},
 	}
 	// AccountsTable holds the schema information for the "accounts" table.
 	AccountsTable = &schema.Table{
@@ -135,6 +137,18 @@ var (
 				Symbol:     "accounts_proxies_proxy",
 				Columns:    []*schema.Column{AccountsColumns[28]},
 				RefColumns: []*schema.Column{ProxiesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "accounts_xray_instances_xray_instance",
+				Columns:    []*schema.Column{AccountsColumns[29]},
+				RefColumns: []*schema.Column{XrayInstancesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "accounts_xray_instances_accounts",
+				Columns:    []*schema.Column{AccountsColumns[30]},
+				RefColumns: []*schema.Column{XrayInstancesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -158,6 +172,11 @@ var (
 				Name:    "account_proxy_id",
 				Unique:  false,
 				Columns: []*schema.Column{AccountsColumns[28]},
+			},
+			{
+				Name:    "account_xray_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{AccountsColumns[29]},
 			},
 			{
 				Name:    "account_priority",
@@ -1311,6 +1330,149 @@ var (
 			},
 		},
 	}
+	// XrayInstancesColumns holds the columns for the "xray_instances" table.
+	XrayInstancesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "is_default", Type: field.TypeBool, Default: false},
+		{Name: "listen_host", Type: field.TypeString, Size: 255, Default: "127.0.0.1"},
+		{Name: "listen_port", Type: field.TypeInt},
+		{Name: "inbound_type", Type: field.TypeString, Size: 20, Default: "socks5"},
+		{Name: "status", Type: field.TypeString, Size: 20, Default: "stopped"},
+		{Name: "pid", Type: field.TypeInt, Nullable: true},
+		{Name: "config_path", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "log_path", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "last_started_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_stopped_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_error", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "auto_start", Type: field.TypeBool, Default: false},
+		{Name: "node_id", Type: field.TypeInt64},
+	}
+	// XrayInstancesTable holds the schema information for the "xray_instances" table.
+	XrayInstancesTable = &schema.Table{
+		Name:       "xray_instances",
+		Columns:    XrayInstancesColumns,
+		PrimaryKey: []*schema.Column{XrayInstancesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "xray_instances_xray_nodes_instances",
+				Columns:    []*schema.Column{XrayInstancesColumns[17]},
+				RefColumns: []*schema.Column{XrayNodesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "xrayinstance_node_id",
+				Unique:  false,
+				Columns: []*schema.Column{XrayInstancesColumns[17]},
+			},
+			{
+				Name:    "xrayinstance_status",
+				Unique:  false,
+				Columns: []*schema.Column{XrayInstancesColumns[9]},
+			},
+			{
+				Name:    "xrayinstance_is_default",
+				Unique:  false,
+				Columns: []*schema.Column{XrayInstancesColumns[5]},
+			},
+			{
+				Name:    "xrayinstance_listen_host_listen_port",
+				Unique:  true,
+				Columns: []*schema.Column{XrayInstancesColumns[6], XrayInstancesColumns[7]},
+			},
+		},
+	}
+	// XrayNodesColumns holds the columns for the "xray_nodes" table.
+	XrayNodesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 255},
+		{Name: "protocol", Type: field.TypeString, Size: 20},
+		{Name: "server", Type: field.TypeString, Size: 255},
+		{Name: "server_port", Type: field.TypeInt},
+		{Name: "raw_link", Type: field.TypeString, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "node_hash", Type: field.TypeString, Size: 64},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "tls_enabled", Type: field.TypeBool, Default: false},
+		{Name: "network", Type: field.TypeString, Size: 30, Default: "tcp"},
+		{Name: "security_mode", Type: field.TypeString, Size: 30, Default: "none"},
+		{Name: "metadata_json", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "subscription_id", Type: field.TypeInt64},
+	}
+	// XrayNodesTable holds the schema information for the "xray_nodes" table.
+	XrayNodesTable = &schema.Table{
+		Name:       "xray_nodes",
+		Columns:    XrayNodesColumns,
+		PrimaryKey: []*schema.Column{XrayNodesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "xray_nodes_xray_subscriptions_nodes",
+				Columns:    []*schema.Column{XrayNodesColumns[14]},
+				RefColumns: []*schema.Column{XraySubscriptionsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "xraynode_subscription_id",
+				Unique:  false,
+				Columns: []*schema.Column{XrayNodesColumns[14]},
+			},
+			{
+				Name:    "xraynode_protocol",
+				Unique:  false,
+				Columns: []*schema.Column{XrayNodesColumns[4]},
+			},
+			{
+				Name:    "xraynode_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{XrayNodesColumns[9]},
+			},
+			{
+				Name:    "xraynode_subscription_id_node_hash",
+				Unique:  true,
+				Columns: []*schema.Column{XrayNodesColumns[14], XrayNodesColumns[8]},
+			},
+		},
+	}
+	// XraySubscriptionsColumns holds the columns for the "xray_subscriptions" table.
+	XraySubscriptionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "url", Type: field.TypeString, Unique: true, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "user_agent", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "refresh_interval_minutes", Type: field.TypeInt, Default: 60},
+		{Name: "last_sync_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_sync_status", Type: field.TypeString, Size: 20, Default: "never"},
+		{Name: "last_error", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "text"}},
+	}
+	// XraySubscriptionsTable holds the schema information for the "xray_subscriptions" table.
+	XraySubscriptionsTable = &schema.Table{
+		Name:       "xray_subscriptions",
+		Columns:    XraySubscriptionsColumns,
+		PrimaryKey: []*schema.Column{XraySubscriptionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "xraysubscription_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{XraySubscriptionsColumns[5]},
+			},
+			{
+				Name:    "xraysubscription_last_sync_status",
+				Unique:  false,
+				Columns: []*schema.Column{XraySubscriptionsColumns[9]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		APIKeysTable,
@@ -1339,6 +1501,9 @@ var (
 		UserAttributeDefinitionsTable,
 		UserAttributeValuesTable,
 		UserSubscriptionsTable,
+		XrayInstancesTable,
+		XrayNodesTable,
+		XraySubscriptionsTable,
 	}
 )
 
@@ -1349,6 +1514,8 @@ func init() {
 		Table: "api_keys",
 	}
 	AccountsTable.ForeignKeys[0].RefTable = ProxiesTable
+	AccountsTable.ForeignKeys[1].RefTable = XrayInstancesTable
+	AccountsTable.ForeignKeys[2].RefTable = XrayInstancesTable
 	AccountsTable.Annotation = &entsql.Annotation{
 		Table: "accounts",
 	}
@@ -1444,5 +1611,16 @@ func init() {
 	UserSubscriptionsTable.ForeignKeys[2].RefTable = UsersTable
 	UserSubscriptionsTable.Annotation = &entsql.Annotation{
 		Table: "user_subscriptions",
+	}
+	XrayInstancesTable.ForeignKeys[0].RefTable = XrayNodesTable
+	XrayInstancesTable.Annotation = &entsql.Annotation{
+		Table: "xray_instances",
+	}
+	XrayNodesTable.ForeignKeys[0].RefTable = XraySubscriptionsTable
+	XrayNodesTable.Annotation = &entsql.Annotation{
+		Table: "xray_nodes",
+	}
+	XraySubscriptionsTable.Annotation = &entsql.Annotation{
+		Table: "xray_subscriptions",
 	}
 }

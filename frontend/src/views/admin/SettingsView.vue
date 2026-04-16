@@ -1660,6 +1660,35 @@
           </div>
         </div>
 
+        <div class="card">
+          <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ t('admin.settings.managedOutbound.title') }}
+            </h2>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              {{ t('admin.settings.managedOutbound.description') }}
+            </p>
+          </div>
+          <div class="p-6">
+            <div>
+              <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ t('admin.settings.managedOutbound.defaultXrayInstanceId') }}
+              </label>
+              <input
+                v-model.number="form.gateway_default_xray_instance_id"
+                type="number"
+                min="0"
+                step="1"
+                class="input max-w-xs"
+                :placeholder="t('admin.settings.managedOutbound.defaultXrayInstanceIdPlaceholder')"
+              />
+              <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.settings.managedOutbound.defaultXrayInstanceIdHint') }}
+              </p>
+            </div>
+          </div>
+        </div>
+
         <!-- Gateway Forwarding Behavior -->
         <div class="card">
           <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
@@ -3040,6 +3069,7 @@ const form = reactive<SettingsForm>({
   enable_fingerprint_unification: true,
   enable_metadata_passthrough: false,
   enable_cch_signing: false,
+  gateway_default_xray_instance_id: null as number | null,
   // Balance & quota notification
   balance_low_notify_enabled: false,
   balance_low_notify_threshold: 0,
@@ -3413,6 +3443,7 @@ async function loadSettings() {
         (form as Record<string, unknown>)[key] = value
       }
     }
+    form.gateway_default_xray_instance_id = settings.gateway_default_xray_instance_id ?? null
     form.backend_mode_enabled = settings.backend_mode_enabled
     form.default_subscriptions = Array.isArray(settings.default_subscriptions)
       ? settings.default_subscriptions
@@ -3542,6 +3573,12 @@ async function saveSettings() {
     // Optional URL fields: auto-clear invalid values so they don't cause backend 400 errors
     if (!isValidHttpUrl(form.frontend_url)) form.frontend_url = ''
     if (!isValidHttpUrl(form.doc_url)) form.doc_url = ''
+    const normalizedGatewayDefaultXrayInstanceID = Math.max(
+      0,
+      Math.floor(Number(form.gateway_default_xray_instance_id ?? 0) || 0)
+    )
+    form.gateway_default_xray_instance_id =
+      normalizedGatewayDefaultXrayInstanceID > 0 ? normalizedGatewayDefaultXrayInstanceID : null
 
     const payload: UpdateSettingsRequest = {
       registration_enabled: form.registration_enabled,
@@ -3619,6 +3656,7 @@ async function saveSettings() {
       enable_fingerprint_unification: form.enable_fingerprint_unification,
       enable_metadata_passthrough: form.enable_metadata_passthrough,
       enable_cch_signing: form.enable_cch_signing,
+      gateway_default_xray_instance_id: normalizedGatewayDefaultXrayInstanceID,
       // Payment configuration
       payment_enabled: form.payment_enabled,
       payment_min_amount: Number(form.payment_min_amount) || 0,
@@ -3652,6 +3690,7 @@ async function saveSettings() {
         (form as Record<string, unknown>)[key] = value
       }
     }
+    form.gateway_default_xray_instance_id = updated.gateway_default_xray_instance_id ?? null
     registrationEmailSuffixWhitelistTags.value = normalizeRegistrationEmailSuffixDomains(
       updated.registration_email_suffix_whitelist
     )

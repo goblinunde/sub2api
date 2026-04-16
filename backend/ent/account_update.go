@@ -16,6 +16,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/predicate"
 	"github.com/Wei-Shaw/sub2api/ent/proxy"
 	"github.com/Wei-Shaw/sub2api/ent/usagelog"
+	"github.com/Wei-Shaw/sub2api/ent/xrayinstance"
 )
 
 // AccountUpdate is the builder for updating Account entities.
@@ -148,6 +149,26 @@ func (_u *AccountUpdate) SetNillableProxyID(v *int64) *AccountUpdate {
 // ClearProxyID clears the value of the "proxy_id" field.
 func (_u *AccountUpdate) ClearProxyID() *AccountUpdate {
 	_u.mutation.ClearProxyID()
+	return _u
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (_u *AccountUpdate) SetXrayInstanceID(v int64) *AccountUpdate {
+	_u.mutation.SetXrayInstanceID(v)
+	return _u
+}
+
+// SetNillableXrayInstanceID sets the "xray_instance_id" field if the given value is not nil.
+func (_u *AccountUpdate) SetNillableXrayInstanceID(v *int64) *AccountUpdate {
+	if v != nil {
+		_u.SetXrayInstanceID(*v)
+	}
+	return _u
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (_u *AccountUpdate) ClearXrayInstanceID() *AccountUpdate {
+	_u.mutation.ClearXrayInstanceID()
 	return _u
 }
 
@@ -523,6 +544,11 @@ func (_u *AccountUpdate) SetProxy(v *Proxy) *AccountUpdate {
 	return _u.SetProxyID(v.ID)
 }
 
+// SetXrayInstance sets the "xray_instance" edge to the XrayInstance entity.
+func (_u *AccountUpdate) SetXrayInstance(v *XrayInstance) *AccountUpdate {
+	return _u.SetXrayInstanceID(v.ID)
+}
+
 // AddUsageLogIDs adds the "usage_logs" edge to the UsageLog entity by IDs.
 func (_u *AccountUpdate) AddUsageLogIDs(ids ...int64) *AccountUpdate {
 	_u.mutation.AddUsageLogIDs(ids...)
@@ -567,6 +593,12 @@ func (_u *AccountUpdate) RemoveGroups(v ...*Group) *AccountUpdate {
 // ClearProxy clears the "proxy" edge to the Proxy entity.
 func (_u *AccountUpdate) ClearProxy() *AccountUpdate {
 	_u.mutation.ClearProxy()
+	return _u
+}
+
+// ClearXrayInstance clears the "xray_instance" edge to the XrayInstance entity.
+func (_u *AccountUpdate) ClearXrayInstance() *AccountUpdate {
+	_u.mutation.ClearXrayInstance()
 	return _u
 }
 
@@ -893,6 +925,35 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.XrayInstanceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   account.XrayInstanceTable,
+			Columns: []string{account.XrayInstanceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(xrayinstance.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.XrayInstanceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   account.XrayInstanceTable,
+			Columns: []string{account.XrayInstanceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(xrayinstance.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.UsageLogsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1075,6 +1136,26 @@ func (_u *AccountUpdateOne) SetNillableProxyID(v *int64) *AccountUpdateOne {
 // ClearProxyID clears the value of the "proxy_id" field.
 func (_u *AccountUpdateOne) ClearProxyID() *AccountUpdateOne {
 	_u.mutation.ClearProxyID()
+	return _u
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (_u *AccountUpdateOne) SetXrayInstanceID(v int64) *AccountUpdateOne {
+	_u.mutation.SetXrayInstanceID(v)
+	return _u
+}
+
+// SetNillableXrayInstanceID sets the "xray_instance_id" field if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableXrayInstanceID(v *int64) *AccountUpdateOne {
+	if v != nil {
+		_u.SetXrayInstanceID(*v)
+	}
+	return _u
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (_u *AccountUpdateOne) ClearXrayInstanceID() *AccountUpdateOne {
+	_u.mutation.ClearXrayInstanceID()
 	return _u
 }
 
@@ -1450,6 +1531,11 @@ func (_u *AccountUpdateOne) SetProxy(v *Proxy) *AccountUpdateOne {
 	return _u.SetProxyID(v.ID)
 }
 
+// SetXrayInstance sets the "xray_instance" edge to the XrayInstance entity.
+func (_u *AccountUpdateOne) SetXrayInstance(v *XrayInstance) *AccountUpdateOne {
+	return _u.SetXrayInstanceID(v.ID)
+}
+
 // AddUsageLogIDs adds the "usage_logs" edge to the UsageLog entity by IDs.
 func (_u *AccountUpdateOne) AddUsageLogIDs(ids ...int64) *AccountUpdateOne {
 	_u.mutation.AddUsageLogIDs(ids...)
@@ -1494,6 +1580,12 @@ func (_u *AccountUpdateOne) RemoveGroups(v ...*Group) *AccountUpdateOne {
 // ClearProxy clears the "proxy" edge to the Proxy entity.
 func (_u *AccountUpdateOne) ClearProxy() *AccountUpdateOne {
 	_u.mutation.ClearProxy()
+	return _u
+}
+
+// ClearXrayInstance clears the "xray_instance" edge to the XrayInstance entity.
+func (_u *AccountUpdateOne) ClearXrayInstance() *AccountUpdateOne {
+	_u.mutation.ClearXrayInstance()
 	return _u
 }
 
@@ -1843,6 +1935,35 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(proxy.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.XrayInstanceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   account.XrayInstanceTable,
+			Columns: []string{account.XrayInstanceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(xrayinstance.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.XrayInstanceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   account.XrayInstanceTable,
+			Columns: []string{account.XrayInstanceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(xrayinstance.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

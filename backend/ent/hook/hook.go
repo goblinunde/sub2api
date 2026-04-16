@@ -321,6 +321,42 @@ func (f UserSubscriptionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserSubscriptionMutation", m)
 }
 
+// The XrayInstanceFunc type is an adapter to allow the use of ordinary
+// function as XrayInstance mutator.
+type XrayInstanceFunc func(context.Context, *ent.XrayInstanceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f XrayInstanceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.XrayInstanceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.XrayInstanceMutation", m)
+}
+
+// The XrayNodeFunc type is an adapter to allow the use of ordinary
+// function as XrayNode mutator.
+type XrayNodeFunc func(context.Context, *ent.XrayNodeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f XrayNodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.XrayNodeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.XrayNodeMutation", m)
+}
+
+// The XraySubscriptionFunc type is an adapter to allow the use of ordinary
+// function as XraySubscription mutator.
+type XraySubscriptionFunc func(context.Context, *ent.XraySubscriptionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f XraySubscriptionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.XraySubscriptionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.XraySubscriptionMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 

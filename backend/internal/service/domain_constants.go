@@ -170,6 +170,9 @@ const (
 	SettingKeyEnableIdentityPatch = "enable_identity_patch"
 	SettingKeyIdentityPatchPrompt = "identity_patch_prompt"
 
+	// Gateway managed outbound defaults
+	SettingKeyGatewayDefaultXrayInstanceID = "gateway.default_xray_instance_id"
+
 	// =========================
 	// Ops Monitoring (vNext)
 	// =========================

@@ -39,6 +39,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
+	"github.com/Wei-Shaw/sub2api/ent/xrayinstance"
+	"github.com/Wei-Shaw/sub2api/ent/xraynode"
+	"github.com/Wei-Shaw/sub2api/ent/xraysubscription"
 	"github.com/Wei-Shaw/sub2api/internal/domain"
 )
 
@@ -77,6 +80,9 @@ const (
 	TypeUserAttributeDefinition = "UserAttributeDefinition"
 	TypeUserAttributeValue      = "UserAttributeValue"
 	TypeUserSubscription        = "UserSubscription"
+	TypeXrayInstance            = "XrayInstance"
+	TypeXrayNode                = "XrayNode"
+	TypeXraySubscription        = "XraySubscription"
 )
 
 // APIKeyMutation represents an operation that mutates the APIKey nodes in the graph.
@@ -2296,6 +2302,8 @@ type AccountMutation struct {
 	clearedgroups             bool
 	proxy                     *int64
 	clearedproxy              bool
+	xray_instance             *int64
+	clearedxray_instance      bool
 	usage_logs                map[int64]struct{}
 	removedusage_logs         map[int64]struct{}
 	clearedusage_logs         bool
@@ -2799,6 +2807,55 @@ func (m *AccountMutation) ProxyIDCleared() bool {
 func (m *AccountMutation) ResetProxyID() {
 	m.proxy = nil
 	delete(m.clearedFields, account.FieldProxyID)
+}
+
+// SetXrayInstanceID sets the "xray_instance_id" field.
+func (m *AccountMutation) SetXrayInstanceID(i int64) {
+	m.xray_instance = &i
+}
+
+// XrayInstanceID returns the value of the "xray_instance_id" field in the mutation.
+func (m *AccountMutation) XrayInstanceID() (r int64, exists bool) {
+	v := m.xray_instance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldXrayInstanceID returns the old "xray_instance_id" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldXrayInstanceID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldXrayInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldXrayInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldXrayInstanceID: %w", err)
+	}
+	return oldValue.XrayInstanceID, nil
+}
+
+// ClearXrayInstanceID clears the value of the "xray_instance_id" field.
+func (m *AccountMutation) ClearXrayInstanceID() {
+	m.xray_instance = nil
+	m.clearedFields[account.FieldXrayInstanceID] = struct{}{}
+}
+
+// XrayInstanceIDCleared returns if the "xray_instance_id" field was cleared in this mutation.
+func (m *AccountMutation) XrayInstanceIDCleared() bool {
+	_, ok := m.clearedFields[account.FieldXrayInstanceID]
+	return ok
+}
+
+// ResetXrayInstanceID resets all changes to the "xray_instance_id" field.
+func (m *AccountMutation) ResetXrayInstanceID() {
+	m.xray_instance = nil
+	delete(m.clearedFields, account.FieldXrayInstanceID)
 }
 
 // SetConcurrency sets the "concurrency" field.
@@ -3767,6 +3824,33 @@ func (m *AccountMutation) ResetProxy() {
 	m.clearedproxy = false
 }
 
+// ClearXrayInstance clears the "xray_instance" edge to the XrayInstance entity.
+func (m *AccountMutation) ClearXrayInstance() {
+	m.clearedxray_instance = true
+	m.clearedFields[account.FieldXrayInstanceID] = struct{}{}
+}
+
+// XrayInstanceCleared reports if the "xray_instance" edge to the XrayInstance entity was cleared.
+func (m *AccountMutation) XrayInstanceCleared() bool {
+	return m.XrayInstanceIDCleared() || m.clearedxray_instance
+}
+
+// XrayInstanceIDs returns the "xray_instance" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// XrayInstanceID instead. It exists only for internal usage by the builders.
+func (m *AccountMutation) XrayInstanceIDs() (ids []int64) {
+	if id := m.xray_instance; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetXrayInstance resets all changes to the "xray_instance" edge.
+func (m *AccountMutation) ResetXrayInstance() {
+	m.xray_instance = nil
+	m.clearedxray_instance = false
+}
+
 // AddUsageLogIDs adds the "usage_logs" edge to the UsageLog entity by ids.
 func (m *AccountMutation) AddUsageLogIDs(ids ...int64) {
 	if m.usage_logs == nil {
@@ -3855,7 +3939,7 @@ func (m *AccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccountMutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, account.FieldCreatedAt)
 	}
@@ -3885,6 +3969,9 @@ func (m *AccountMutation) Fields() []string {
 	}
 	if m.proxy != nil {
 		fields = append(fields, account.FieldProxyID)
+	}
+	if m.xray_instance != nil {
+		fields = append(fields, account.FieldXrayInstanceID)
 	}
 	if m.concurrency != nil {
 		fields = append(fields, account.FieldConcurrency)
@@ -3968,6 +4055,8 @@ func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 		return m.Extra()
 	case account.FieldProxyID:
 		return m.ProxyID()
+	case account.FieldXrayInstanceID:
+		return m.XrayInstanceID()
 	case account.FieldConcurrency:
 		return m.Concurrency()
 	case account.FieldLoadFactor:
@@ -4033,6 +4122,8 @@ func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldExtra(ctx)
 	case account.FieldProxyID:
 		return m.OldProxyID(ctx)
+	case account.FieldXrayInstanceID:
+		return m.OldXrayInstanceID(ctx)
 	case account.FieldConcurrency:
 		return m.OldConcurrency(ctx)
 	case account.FieldLoadFactor:
@@ -4147,6 +4238,13 @@ func (m *AccountMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProxyID(v)
+		return nil
+	case account.FieldXrayInstanceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetXrayInstanceID(v)
 		return nil
 	case account.FieldConcurrency:
 		v, ok := value.(int)
@@ -4364,6 +4462,9 @@ func (m *AccountMutation) ClearedFields() []string {
 	if m.FieldCleared(account.FieldProxyID) {
 		fields = append(fields, account.FieldProxyID)
 	}
+	if m.FieldCleared(account.FieldXrayInstanceID) {
+		fields = append(fields, account.FieldXrayInstanceID)
+	}
 	if m.FieldCleared(account.FieldLoadFactor) {
 		fields = append(fields, account.FieldLoadFactor)
 	}
@@ -4422,6 +4523,9 @@ func (m *AccountMutation) ClearField(name string) error {
 		return nil
 	case account.FieldProxyID:
 		m.ClearProxyID()
+		return nil
+	case account.FieldXrayInstanceID:
+		m.ClearXrayInstanceID()
 		return nil
 	case account.FieldLoadFactor:
 		m.ClearLoadFactor()
@@ -4497,6 +4601,9 @@ func (m *AccountMutation) ResetField(name string) error {
 	case account.FieldProxyID:
 		m.ResetProxyID()
 		return nil
+	case account.FieldXrayInstanceID:
+		m.ResetXrayInstanceID()
+		return nil
 	case account.FieldConcurrency:
 		m.ResetConcurrency()
 		return nil
@@ -4557,12 +4664,15 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.groups != nil {
 		edges = append(edges, account.EdgeGroups)
 	}
 	if m.proxy != nil {
 		edges = append(edges, account.EdgeProxy)
+	}
+	if m.xray_instance != nil {
+		edges = append(edges, account.EdgeXrayInstance)
 	}
 	if m.usage_logs != nil {
 		edges = append(edges, account.EdgeUsageLogs)
@@ -4584,6 +4694,10 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 		if id := m.proxy; id != nil {
 			return []ent.Value{*id}
 		}
+	case account.EdgeXrayInstance:
+		if id := m.xray_instance; id != nil {
+			return []ent.Value{*id}
+		}
 	case account.EdgeUsageLogs:
 		ids := make([]ent.Value, 0, len(m.usage_logs))
 		for id := range m.usage_logs {
@@ -4596,7 +4710,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removedgroups != nil {
 		edges = append(edges, account.EdgeGroups)
 	}
@@ -4628,12 +4742,15 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedgroups {
 		edges = append(edges, account.EdgeGroups)
 	}
 	if m.clearedproxy {
 		edges = append(edges, account.EdgeProxy)
+	}
+	if m.clearedxray_instance {
+		edges = append(edges, account.EdgeXrayInstance)
 	}
 	if m.clearedusage_logs {
 		edges = append(edges, account.EdgeUsageLogs)
@@ -4649,6 +4766,8 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedgroups
 	case account.EdgeProxy:
 		return m.clearedproxy
+	case account.EdgeXrayInstance:
+		return m.clearedxray_instance
 	case account.EdgeUsageLogs:
 		return m.clearedusage_logs
 	}
@@ -4661,6 +4780,9 @@ func (m *AccountMutation) ClearEdge(name string) error {
 	switch name {
 	case account.EdgeProxy:
 		m.ClearProxy()
+		return nil
+	case account.EdgeXrayInstance:
+		m.ClearXrayInstance()
 		return nil
 	}
 	return fmt.Errorf("unknown Account unique edge %s", name)
@@ -4675,6 +4797,9 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	case account.EdgeProxy:
 		m.ResetProxy()
+		return nil
+	case account.EdgeXrayInstance:
+		m.ResetXrayInstance()
 		return nil
 	case account.EdgeUsageLogs:
 		m.ResetUsageLogs()
@@ -34462,4 +34587,3705 @@ func (m *UserSubscriptionMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown UserSubscription edge %s", name)
+}
+
+// XrayInstanceMutation represents an operation that mutates the XrayInstance nodes in the graph.
+type XrayInstanceMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *int64
+	created_at      *time.Time
+	updated_at      *time.Time
+	name            *string
+	enabled         *bool
+	is_default      *bool
+	listen_host     *string
+	listen_port     *int
+	addlisten_port  *int
+	inbound_type    *string
+	status          *string
+	pid             *int
+	addpid          *int
+	config_path     *string
+	log_path        *string
+	last_started_at *time.Time
+	last_stopped_at *time.Time
+	last_error      *string
+	auto_start      *bool
+	clearedFields   map[string]struct{}
+	node            *int64
+	clearednode     bool
+	accounts        map[int64]struct{}
+	removedaccounts map[int64]struct{}
+	clearedaccounts bool
+	done            bool
+	oldValue        func(context.Context) (*XrayInstance, error)
+	predicates      []predicate.XrayInstance
+}
+
+var _ ent.Mutation = (*XrayInstanceMutation)(nil)
+
+// xrayinstanceOption allows management of the mutation configuration using functional options.
+type xrayinstanceOption func(*XrayInstanceMutation)
+
+// newXrayInstanceMutation creates new mutation for the XrayInstance entity.
+func newXrayInstanceMutation(c config, op Op, opts ...xrayinstanceOption) *XrayInstanceMutation {
+	m := &XrayInstanceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeXrayInstance,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withXrayInstanceID sets the ID field of the mutation.
+func withXrayInstanceID(id int64) xrayinstanceOption {
+	return func(m *XrayInstanceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *XrayInstance
+		)
+		m.oldValue = func(ctx context.Context) (*XrayInstance, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().XrayInstance.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withXrayInstance sets the old XrayInstance of the mutation.
+func withXrayInstance(node *XrayInstance) xrayinstanceOption {
+	return func(m *XrayInstanceMutation) {
+		m.oldValue = func(context.Context) (*XrayInstance, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m XrayInstanceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m XrayInstanceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *XrayInstanceMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *XrayInstanceMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().XrayInstance.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *XrayInstanceMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *XrayInstanceMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *XrayInstanceMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *XrayInstanceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *XrayInstanceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *XrayInstanceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *XrayInstanceMutation) SetNodeID(i int64) {
+	m.node = &i
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *XrayInstanceMutation) NodeID() (r int64, exists bool) {
+	v := m.node
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldNodeID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *XrayInstanceMutation) ResetNodeID() {
+	m.node = nil
+}
+
+// SetName sets the "name" field.
+func (m *XrayInstanceMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *XrayInstanceMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *XrayInstanceMutation) ResetName() {
+	m.name = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *XrayInstanceMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *XrayInstanceMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *XrayInstanceMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetIsDefault sets the "is_default" field.
+func (m *XrayInstanceMutation) SetIsDefault(b bool) {
+	m.is_default = &b
+}
+
+// IsDefault returns the value of the "is_default" field in the mutation.
+func (m *XrayInstanceMutation) IsDefault() (r bool, exists bool) {
+	v := m.is_default
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsDefault returns the old "is_default" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldIsDefault(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsDefault is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsDefault requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsDefault: %w", err)
+	}
+	return oldValue.IsDefault, nil
+}
+
+// ResetIsDefault resets all changes to the "is_default" field.
+func (m *XrayInstanceMutation) ResetIsDefault() {
+	m.is_default = nil
+}
+
+// SetListenHost sets the "listen_host" field.
+func (m *XrayInstanceMutation) SetListenHost(s string) {
+	m.listen_host = &s
+}
+
+// ListenHost returns the value of the "listen_host" field in the mutation.
+func (m *XrayInstanceMutation) ListenHost() (r string, exists bool) {
+	v := m.listen_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldListenHost returns the old "listen_host" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldListenHost(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldListenHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldListenHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldListenHost: %w", err)
+	}
+	return oldValue.ListenHost, nil
+}
+
+// ResetListenHost resets all changes to the "listen_host" field.
+func (m *XrayInstanceMutation) ResetListenHost() {
+	m.listen_host = nil
+}
+
+// SetListenPort sets the "listen_port" field.
+func (m *XrayInstanceMutation) SetListenPort(i int) {
+	m.listen_port = &i
+	m.addlisten_port = nil
+}
+
+// ListenPort returns the value of the "listen_port" field in the mutation.
+func (m *XrayInstanceMutation) ListenPort() (r int, exists bool) {
+	v := m.listen_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldListenPort returns the old "listen_port" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldListenPort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldListenPort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldListenPort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldListenPort: %w", err)
+	}
+	return oldValue.ListenPort, nil
+}
+
+// AddListenPort adds i to the "listen_port" field.
+func (m *XrayInstanceMutation) AddListenPort(i int) {
+	if m.addlisten_port != nil {
+		*m.addlisten_port += i
+	} else {
+		m.addlisten_port = &i
+	}
+}
+
+// AddedListenPort returns the value that was added to the "listen_port" field in this mutation.
+func (m *XrayInstanceMutation) AddedListenPort() (r int, exists bool) {
+	v := m.addlisten_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetListenPort resets all changes to the "listen_port" field.
+func (m *XrayInstanceMutation) ResetListenPort() {
+	m.listen_port = nil
+	m.addlisten_port = nil
+}
+
+// SetInboundType sets the "inbound_type" field.
+func (m *XrayInstanceMutation) SetInboundType(s string) {
+	m.inbound_type = &s
+}
+
+// InboundType returns the value of the "inbound_type" field in the mutation.
+func (m *XrayInstanceMutation) InboundType() (r string, exists bool) {
+	v := m.inbound_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInboundType returns the old "inbound_type" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldInboundType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInboundType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInboundType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInboundType: %w", err)
+	}
+	return oldValue.InboundType, nil
+}
+
+// ResetInboundType resets all changes to the "inbound_type" field.
+func (m *XrayInstanceMutation) ResetInboundType() {
+	m.inbound_type = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *XrayInstanceMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *XrayInstanceMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *XrayInstanceMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetPid sets the "pid" field.
+func (m *XrayInstanceMutation) SetPid(i int) {
+	m.pid = &i
+	m.addpid = nil
+}
+
+// Pid returns the value of the "pid" field in the mutation.
+func (m *XrayInstanceMutation) Pid() (r int, exists bool) {
+	v := m.pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPid returns the old "pid" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldPid(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPid: %w", err)
+	}
+	return oldValue.Pid, nil
+}
+
+// AddPid adds i to the "pid" field.
+func (m *XrayInstanceMutation) AddPid(i int) {
+	if m.addpid != nil {
+		*m.addpid += i
+	} else {
+		m.addpid = &i
+	}
+}
+
+// AddedPid returns the value that was added to the "pid" field in this mutation.
+func (m *XrayInstanceMutation) AddedPid() (r int, exists bool) {
+	v := m.addpid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPid clears the value of the "pid" field.
+func (m *XrayInstanceMutation) ClearPid() {
+	m.pid = nil
+	m.addpid = nil
+	m.clearedFields[xrayinstance.FieldPid] = struct{}{}
+}
+
+// PidCleared returns if the "pid" field was cleared in this mutation.
+func (m *XrayInstanceMutation) PidCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldPid]
+	return ok
+}
+
+// ResetPid resets all changes to the "pid" field.
+func (m *XrayInstanceMutation) ResetPid() {
+	m.pid = nil
+	m.addpid = nil
+	delete(m.clearedFields, xrayinstance.FieldPid)
+}
+
+// SetConfigPath sets the "config_path" field.
+func (m *XrayInstanceMutation) SetConfigPath(s string) {
+	m.config_path = &s
+}
+
+// ConfigPath returns the value of the "config_path" field in the mutation.
+func (m *XrayInstanceMutation) ConfigPath() (r string, exists bool) {
+	v := m.config_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigPath returns the old "config_path" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldConfigPath(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigPath: %w", err)
+	}
+	return oldValue.ConfigPath, nil
+}
+
+// ClearConfigPath clears the value of the "config_path" field.
+func (m *XrayInstanceMutation) ClearConfigPath() {
+	m.config_path = nil
+	m.clearedFields[xrayinstance.FieldConfigPath] = struct{}{}
+}
+
+// ConfigPathCleared returns if the "config_path" field was cleared in this mutation.
+func (m *XrayInstanceMutation) ConfigPathCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldConfigPath]
+	return ok
+}
+
+// ResetConfigPath resets all changes to the "config_path" field.
+func (m *XrayInstanceMutation) ResetConfigPath() {
+	m.config_path = nil
+	delete(m.clearedFields, xrayinstance.FieldConfigPath)
+}
+
+// SetLogPath sets the "log_path" field.
+func (m *XrayInstanceMutation) SetLogPath(s string) {
+	m.log_path = &s
+}
+
+// LogPath returns the value of the "log_path" field in the mutation.
+func (m *XrayInstanceMutation) LogPath() (r string, exists bool) {
+	v := m.log_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLogPath returns the old "log_path" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldLogPath(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLogPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLogPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLogPath: %w", err)
+	}
+	return oldValue.LogPath, nil
+}
+
+// ClearLogPath clears the value of the "log_path" field.
+func (m *XrayInstanceMutation) ClearLogPath() {
+	m.log_path = nil
+	m.clearedFields[xrayinstance.FieldLogPath] = struct{}{}
+}
+
+// LogPathCleared returns if the "log_path" field was cleared in this mutation.
+func (m *XrayInstanceMutation) LogPathCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldLogPath]
+	return ok
+}
+
+// ResetLogPath resets all changes to the "log_path" field.
+func (m *XrayInstanceMutation) ResetLogPath() {
+	m.log_path = nil
+	delete(m.clearedFields, xrayinstance.FieldLogPath)
+}
+
+// SetLastStartedAt sets the "last_started_at" field.
+func (m *XrayInstanceMutation) SetLastStartedAt(t time.Time) {
+	m.last_started_at = &t
+}
+
+// LastStartedAt returns the value of the "last_started_at" field in the mutation.
+func (m *XrayInstanceMutation) LastStartedAt() (r time.Time, exists bool) {
+	v := m.last_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastStartedAt returns the old "last_started_at" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldLastStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastStartedAt: %w", err)
+	}
+	return oldValue.LastStartedAt, nil
+}
+
+// ClearLastStartedAt clears the value of the "last_started_at" field.
+func (m *XrayInstanceMutation) ClearLastStartedAt() {
+	m.last_started_at = nil
+	m.clearedFields[xrayinstance.FieldLastStartedAt] = struct{}{}
+}
+
+// LastStartedAtCleared returns if the "last_started_at" field was cleared in this mutation.
+func (m *XrayInstanceMutation) LastStartedAtCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldLastStartedAt]
+	return ok
+}
+
+// ResetLastStartedAt resets all changes to the "last_started_at" field.
+func (m *XrayInstanceMutation) ResetLastStartedAt() {
+	m.last_started_at = nil
+	delete(m.clearedFields, xrayinstance.FieldLastStartedAt)
+}
+
+// SetLastStoppedAt sets the "last_stopped_at" field.
+func (m *XrayInstanceMutation) SetLastStoppedAt(t time.Time) {
+	m.last_stopped_at = &t
+}
+
+// LastStoppedAt returns the value of the "last_stopped_at" field in the mutation.
+func (m *XrayInstanceMutation) LastStoppedAt() (r time.Time, exists bool) {
+	v := m.last_stopped_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastStoppedAt returns the old "last_stopped_at" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldLastStoppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastStoppedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastStoppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastStoppedAt: %w", err)
+	}
+	return oldValue.LastStoppedAt, nil
+}
+
+// ClearLastStoppedAt clears the value of the "last_stopped_at" field.
+func (m *XrayInstanceMutation) ClearLastStoppedAt() {
+	m.last_stopped_at = nil
+	m.clearedFields[xrayinstance.FieldLastStoppedAt] = struct{}{}
+}
+
+// LastStoppedAtCleared returns if the "last_stopped_at" field was cleared in this mutation.
+func (m *XrayInstanceMutation) LastStoppedAtCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldLastStoppedAt]
+	return ok
+}
+
+// ResetLastStoppedAt resets all changes to the "last_stopped_at" field.
+func (m *XrayInstanceMutation) ResetLastStoppedAt() {
+	m.last_stopped_at = nil
+	delete(m.clearedFields, xrayinstance.FieldLastStoppedAt)
+}
+
+// SetLastError sets the "last_error" field.
+func (m *XrayInstanceMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *XrayInstanceMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldLastError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ClearLastError clears the value of the "last_error" field.
+func (m *XrayInstanceMutation) ClearLastError() {
+	m.last_error = nil
+	m.clearedFields[xrayinstance.FieldLastError] = struct{}{}
+}
+
+// LastErrorCleared returns if the "last_error" field was cleared in this mutation.
+func (m *XrayInstanceMutation) LastErrorCleared() bool {
+	_, ok := m.clearedFields[xrayinstance.FieldLastError]
+	return ok
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *XrayInstanceMutation) ResetLastError() {
+	m.last_error = nil
+	delete(m.clearedFields, xrayinstance.FieldLastError)
+}
+
+// SetAutoStart sets the "auto_start" field.
+func (m *XrayInstanceMutation) SetAutoStart(b bool) {
+	m.auto_start = &b
+}
+
+// AutoStart returns the value of the "auto_start" field in the mutation.
+func (m *XrayInstanceMutation) AutoStart() (r bool, exists bool) {
+	v := m.auto_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoStart returns the old "auto_start" field's value of the XrayInstance entity.
+// If the XrayInstance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayInstanceMutation) OldAutoStart(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoStart: %w", err)
+	}
+	return oldValue.AutoStart, nil
+}
+
+// ResetAutoStart resets all changes to the "auto_start" field.
+func (m *XrayInstanceMutation) ResetAutoStart() {
+	m.auto_start = nil
+}
+
+// ClearNode clears the "node" edge to the XrayNode entity.
+func (m *XrayInstanceMutation) ClearNode() {
+	m.clearednode = true
+	m.clearedFields[xrayinstance.FieldNodeID] = struct{}{}
+}
+
+// NodeCleared reports if the "node" edge to the XrayNode entity was cleared.
+func (m *XrayInstanceMutation) NodeCleared() bool {
+	return m.clearednode
+}
+
+// NodeIDs returns the "node" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// NodeID instead. It exists only for internal usage by the builders.
+func (m *XrayInstanceMutation) NodeIDs() (ids []int64) {
+	if id := m.node; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetNode resets all changes to the "node" edge.
+func (m *XrayInstanceMutation) ResetNode() {
+	m.node = nil
+	m.clearednode = false
+}
+
+// AddAccountIDs adds the "accounts" edge to the Account entity by ids.
+func (m *XrayInstanceMutation) AddAccountIDs(ids ...int64) {
+	if m.accounts == nil {
+		m.accounts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.accounts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAccounts clears the "accounts" edge to the Account entity.
+func (m *XrayInstanceMutation) ClearAccounts() {
+	m.clearedaccounts = true
+}
+
+// AccountsCleared reports if the "accounts" edge to the Account entity was cleared.
+func (m *XrayInstanceMutation) AccountsCleared() bool {
+	return m.clearedaccounts
+}
+
+// RemoveAccountIDs removes the "accounts" edge to the Account entity by IDs.
+func (m *XrayInstanceMutation) RemoveAccountIDs(ids ...int64) {
+	if m.removedaccounts == nil {
+		m.removedaccounts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.accounts, ids[i])
+		m.removedaccounts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAccounts returns the removed IDs of the "accounts" edge to the Account entity.
+func (m *XrayInstanceMutation) RemovedAccountsIDs() (ids []int64) {
+	for id := range m.removedaccounts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AccountsIDs returns the "accounts" edge IDs in the mutation.
+func (m *XrayInstanceMutation) AccountsIDs() (ids []int64) {
+	for id := range m.accounts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAccounts resets all changes to the "accounts" edge.
+func (m *XrayInstanceMutation) ResetAccounts() {
+	m.accounts = nil
+	m.clearedaccounts = false
+	m.removedaccounts = nil
+}
+
+// Where appends a list predicates to the XrayInstanceMutation builder.
+func (m *XrayInstanceMutation) Where(ps ...predicate.XrayInstance) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the XrayInstanceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *XrayInstanceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.XrayInstance, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *XrayInstanceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *XrayInstanceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (XrayInstance).
+func (m *XrayInstanceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *XrayInstanceMutation) Fields() []string {
+	fields := make([]string, 0, 17)
+	if m.created_at != nil {
+		fields = append(fields, xrayinstance.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, xrayinstance.FieldUpdatedAt)
+	}
+	if m.node != nil {
+		fields = append(fields, xrayinstance.FieldNodeID)
+	}
+	if m.name != nil {
+		fields = append(fields, xrayinstance.FieldName)
+	}
+	if m.enabled != nil {
+		fields = append(fields, xrayinstance.FieldEnabled)
+	}
+	if m.is_default != nil {
+		fields = append(fields, xrayinstance.FieldIsDefault)
+	}
+	if m.listen_host != nil {
+		fields = append(fields, xrayinstance.FieldListenHost)
+	}
+	if m.listen_port != nil {
+		fields = append(fields, xrayinstance.FieldListenPort)
+	}
+	if m.inbound_type != nil {
+		fields = append(fields, xrayinstance.FieldInboundType)
+	}
+	if m.status != nil {
+		fields = append(fields, xrayinstance.FieldStatus)
+	}
+	if m.pid != nil {
+		fields = append(fields, xrayinstance.FieldPid)
+	}
+	if m.config_path != nil {
+		fields = append(fields, xrayinstance.FieldConfigPath)
+	}
+	if m.log_path != nil {
+		fields = append(fields, xrayinstance.FieldLogPath)
+	}
+	if m.last_started_at != nil {
+		fields = append(fields, xrayinstance.FieldLastStartedAt)
+	}
+	if m.last_stopped_at != nil {
+		fields = append(fields, xrayinstance.FieldLastStoppedAt)
+	}
+	if m.last_error != nil {
+		fields = append(fields, xrayinstance.FieldLastError)
+	}
+	if m.auto_start != nil {
+		fields = append(fields, xrayinstance.FieldAutoStart)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *XrayInstanceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case xrayinstance.FieldCreatedAt:
+		return m.CreatedAt()
+	case xrayinstance.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case xrayinstance.FieldNodeID:
+		return m.NodeID()
+	case xrayinstance.FieldName:
+		return m.Name()
+	case xrayinstance.FieldEnabled:
+		return m.Enabled()
+	case xrayinstance.FieldIsDefault:
+		return m.IsDefault()
+	case xrayinstance.FieldListenHost:
+		return m.ListenHost()
+	case xrayinstance.FieldListenPort:
+		return m.ListenPort()
+	case xrayinstance.FieldInboundType:
+		return m.InboundType()
+	case xrayinstance.FieldStatus:
+		return m.Status()
+	case xrayinstance.FieldPid:
+		return m.Pid()
+	case xrayinstance.FieldConfigPath:
+		return m.ConfigPath()
+	case xrayinstance.FieldLogPath:
+		return m.LogPath()
+	case xrayinstance.FieldLastStartedAt:
+		return m.LastStartedAt()
+	case xrayinstance.FieldLastStoppedAt:
+		return m.LastStoppedAt()
+	case xrayinstance.FieldLastError:
+		return m.LastError()
+	case xrayinstance.FieldAutoStart:
+		return m.AutoStart()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *XrayInstanceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case xrayinstance.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case xrayinstance.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case xrayinstance.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case xrayinstance.FieldName:
+		return m.OldName(ctx)
+	case xrayinstance.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case xrayinstance.FieldIsDefault:
+		return m.OldIsDefault(ctx)
+	case xrayinstance.FieldListenHost:
+		return m.OldListenHost(ctx)
+	case xrayinstance.FieldListenPort:
+		return m.OldListenPort(ctx)
+	case xrayinstance.FieldInboundType:
+		return m.OldInboundType(ctx)
+	case xrayinstance.FieldStatus:
+		return m.OldStatus(ctx)
+	case xrayinstance.FieldPid:
+		return m.OldPid(ctx)
+	case xrayinstance.FieldConfigPath:
+		return m.OldConfigPath(ctx)
+	case xrayinstance.FieldLogPath:
+		return m.OldLogPath(ctx)
+	case xrayinstance.FieldLastStartedAt:
+		return m.OldLastStartedAt(ctx)
+	case xrayinstance.FieldLastStoppedAt:
+		return m.OldLastStoppedAt(ctx)
+	case xrayinstance.FieldLastError:
+		return m.OldLastError(ctx)
+	case xrayinstance.FieldAutoStart:
+		return m.OldAutoStart(ctx)
+	}
+	return nil, fmt.Errorf("unknown XrayInstance field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XrayInstanceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case xrayinstance.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case xrayinstance.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case xrayinstance.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case xrayinstance.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case xrayinstance.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case xrayinstance.FieldIsDefault:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsDefault(v)
+		return nil
+	case xrayinstance.FieldListenHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetListenHost(v)
+		return nil
+	case xrayinstance.FieldListenPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetListenPort(v)
+		return nil
+	case xrayinstance.FieldInboundType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInboundType(v)
+		return nil
+	case xrayinstance.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case xrayinstance.FieldPid:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPid(v)
+		return nil
+	case xrayinstance.FieldConfigPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigPath(v)
+		return nil
+	case xrayinstance.FieldLogPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLogPath(v)
+		return nil
+	case xrayinstance.FieldLastStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastStartedAt(v)
+		return nil
+	case xrayinstance.FieldLastStoppedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastStoppedAt(v)
+		return nil
+	case xrayinstance.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case xrayinstance.FieldAutoStart:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoStart(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *XrayInstanceMutation) AddedFields() []string {
+	var fields []string
+	if m.addlisten_port != nil {
+		fields = append(fields, xrayinstance.FieldListenPort)
+	}
+	if m.addpid != nil {
+		fields = append(fields, xrayinstance.FieldPid)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *XrayInstanceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case xrayinstance.FieldListenPort:
+		return m.AddedListenPort()
+	case xrayinstance.FieldPid:
+		return m.AddedPid()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XrayInstanceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case xrayinstance.FieldListenPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddListenPort(v)
+		return nil
+	case xrayinstance.FieldPid:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPid(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *XrayInstanceMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(xrayinstance.FieldPid) {
+		fields = append(fields, xrayinstance.FieldPid)
+	}
+	if m.FieldCleared(xrayinstance.FieldConfigPath) {
+		fields = append(fields, xrayinstance.FieldConfigPath)
+	}
+	if m.FieldCleared(xrayinstance.FieldLogPath) {
+		fields = append(fields, xrayinstance.FieldLogPath)
+	}
+	if m.FieldCleared(xrayinstance.FieldLastStartedAt) {
+		fields = append(fields, xrayinstance.FieldLastStartedAt)
+	}
+	if m.FieldCleared(xrayinstance.FieldLastStoppedAt) {
+		fields = append(fields, xrayinstance.FieldLastStoppedAt)
+	}
+	if m.FieldCleared(xrayinstance.FieldLastError) {
+		fields = append(fields, xrayinstance.FieldLastError)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *XrayInstanceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *XrayInstanceMutation) ClearField(name string) error {
+	switch name {
+	case xrayinstance.FieldPid:
+		m.ClearPid()
+		return nil
+	case xrayinstance.FieldConfigPath:
+		m.ClearConfigPath()
+		return nil
+	case xrayinstance.FieldLogPath:
+		m.ClearLogPath()
+		return nil
+	case xrayinstance.FieldLastStartedAt:
+		m.ClearLastStartedAt()
+		return nil
+	case xrayinstance.FieldLastStoppedAt:
+		m.ClearLastStoppedAt()
+		return nil
+	case xrayinstance.FieldLastError:
+		m.ClearLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *XrayInstanceMutation) ResetField(name string) error {
+	switch name {
+	case xrayinstance.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case xrayinstance.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case xrayinstance.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case xrayinstance.FieldName:
+		m.ResetName()
+		return nil
+	case xrayinstance.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case xrayinstance.FieldIsDefault:
+		m.ResetIsDefault()
+		return nil
+	case xrayinstance.FieldListenHost:
+		m.ResetListenHost()
+		return nil
+	case xrayinstance.FieldListenPort:
+		m.ResetListenPort()
+		return nil
+	case xrayinstance.FieldInboundType:
+		m.ResetInboundType()
+		return nil
+	case xrayinstance.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case xrayinstance.FieldPid:
+		m.ResetPid()
+		return nil
+	case xrayinstance.FieldConfigPath:
+		m.ResetConfigPath()
+		return nil
+	case xrayinstance.FieldLogPath:
+		m.ResetLogPath()
+		return nil
+	case xrayinstance.FieldLastStartedAt:
+		m.ResetLastStartedAt()
+		return nil
+	case xrayinstance.FieldLastStoppedAt:
+		m.ResetLastStoppedAt()
+		return nil
+	case xrayinstance.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case xrayinstance.FieldAutoStart:
+		m.ResetAutoStart()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *XrayInstanceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.node != nil {
+		edges = append(edges, xrayinstance.EdgeNode)
+	}
+	if m.accounts != nil {
+		edges = append(edges, xrayinstance.EdgeAccounts)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *XrayInstanceMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case xrayinstance.EdgeNode:
+		if id := m.node; id != nil {
+			return []ent.Value{*id}
+		}
+	case xrayinstance.EdgeAccounts:
+		ids := make([]ent.Value, 0, len(m.accounts))
+		for id := range m.accounts {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *XrayInstanceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.removedaccounts != nil {
+		edges = append(edges, xrayinstance.EdgeAccounts)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *XrayInstanceMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case xrayinstance.EdgeAccounts:
+		ids := make([]ent.Value, 0, len(m.removedaccounts))
+		for id := range m.removedaccounts {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *XrayInstanceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearednode {
+		edges = append(edges, xrayinstance.EdgeNode)
+	}
+	if m.clearedaccounts {
+		edges = append(edges, xrayinstance.EdgeAccounts)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *XrayInstanceMutation) EdgeCleared(name string) bool {
+	switch name {
+	case xrayinstance.EdgeNode:
+		return m.clearednode
+	case xrayinstance.EdgeAccounts:
+		return m.clearedaccounts
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *XrayInstanceMutation) ClearEdge(name string) error {
+	switch name {
+	case xrayinstance.EdgeNode:
+		m.ClearNode()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *XrayInstanceMutation) ResetEdge(name string) error {
+	switch name {
+	case xrayinstance.EdgeNode:
+		m.ResetNode()
+		return nil
+	case xrayinstance.EdgeAccounts:
+		m.ResetAccounts()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayInstance edge %s", name)
+}
+
+// XrayNodeMutation represents an operation that mutates the XrayNode nodes in the graph.
+type XrayNodeMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *int64
+	created_at          *time.Time
+	updated_at          *time.Time
+	name                *string
+	protocol            *string
+	server              *string
+	server_port         *int
+	addserver_port      *int
+	raw_link            *string
+	node_hash           *string
+	enabled             *bool
+	tls_enabled         *bool
+	network             *string
+	security_mode       *string
+	metadata_json       *map[string]interface{}
+	clearedFields       map[string]struct{}
+	subscription        *int64
+	clearedsubscription bool
+	instances           map[int64]struct{}
+	removedinstances    map[int64]struct{}
+	clearedinstances    bool
+	done                bool
+	oldValue            func(context.Context) (*XrayNode, error)
+	predicates          []predicate.XrayNode
+}
+
+var _ ent.Mutation = (*XrayNodeMutation)(nil)
+
+// xraynodeOption allows management of the mutation configuration using functional options.
+type xraynodeOption func(*XrayNodeMutation)
+
+// newXrayNodeMutation creates new mutation for the XrayNode entity.
+func newXrayNodeMutation(c config, op Op, opts ...xraynodeOption) *XrayNodeMutation {
+	m := &XrayNodeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeXrayNode,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withXrayNodeID sets the ID field of the mutation.
+func withXrayNodeID(id int64) xraynodeOption {
+	return func(m *XrayNodeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *XrayNode
+		)
+		m.oldValue = func(ctx context.Context) (*XrayNode, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().XrayNode.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withXrayNode sets the old XrayNode of the mutation.
+func withXrayNode(node *XrayNode) xraynodeOption {
+	return func(m *XrayNodeMutation) {
+		m.oldValue = func(context.Context) (*XrayNode, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m XrayNodeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m XrayNodeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *XrayNodeMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *XrayNodeMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().XrayNode.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *XrayNodeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *XrayNodeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *XrayNodeMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *XrayNodeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *XrayNodeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *XrayNodeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSubscriptionID sets the "subscription_id" field.
+func (m *XrayNodeMutation) SetSubscriptionID(i int64) {
+	m.subscription = &i
+}
+
+// SubscriptionID returns the value of the "subscription_id" field in the mutation.
+func (m *XrayNodeMutation) SubscriptionID() (r int64, exists bool) {
+	v := m.subscription
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriptionID returns the old "subscription_id" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldSubscriptionID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriptionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriptionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriptionID: %w", err)
+	}
+	return oldValue.SubscriptionID, nil
+}
+
+// ResetSubscriptionID resets all changes to the "subscription_id" field.
+func (m *XrayNodeMutation) ResetSubscriptionID() {
+	m.subscription = nil
+}
+
+// SetName sets the "name" field.
+func (m *XrayNodeMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *XrayNodeMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *XrayNodeMutation) ResetName() {
+	m.name = nil
+}
+
+// SetProtocol sets the "protocol" field.
+func (m *XrayNodeMutation) SetProtocol(s string) {
+	m.protocol = &s
+}
+
+// Protocol returns the value of the "protocol" field in the mutation.
+func (m *XrayNodeMutation) Protocol() (r string, exists bool) {
+	v := m.protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProtocol returns the old "protocol" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldProtocol(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProtocol: %w", err)
+	}
+	return oldValue.Protocol, nil
+}
+
+// ResetProtocol resets all changes to the "protocol" field.
+func (m *XrayNodeMutation) ResetProtocol() {
+	m.protocol = nil
+}
+
+// SetServer sets the "server" field.
+func (m *XrayNodeMutation) SetServer(s string) {
+	m.server = &s
+}
+
+// Server returns the value of the "server" field in the mutation.
+func (m *XrayNodeMutation) Server() (r string, exists bool) {
+	v := m.server
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServer returns the old "server" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldServer(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServer: %w", err)
+	}
+	return oldValue.Server, nil
+}
+
+// ResetServer resets all changes to the "server" field.
+func (m *XrayNodeMutation) ResetServer() {
+	m.server = nil
+}
+
+// SetServerPort sets the "server_port" field.
+func (m *XrayNodeMutation) SetServerPort(i int) {
+	m.server_port = &i
+	m.addserver_port = nil
+}
+
+// ServerPort returns the value of the "server_port" field in the mutation.
+func (m *XrayNodeMutation) ServerPort() (r int, exists bool) {
+	v := m.server_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServerPort returns the old "server_port" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldServerPort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServerPort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServerPort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerPort: %w", err)
+	}
+	return oldValue.ServerPort, nil
+}
+
+// AddServerPort adds i to the "server_port" field.
+func (m *XrayNodeMutation) AddServerPort(i int) {
+	if m.addserver_port != nil {
+		*m.addserver_port += i
+	} else {
+		m.addserver_port = &i
+	}
+}
+
+// AddedServerPort returns the value that was added to the "server_port" field in this mutation.
+func (m *XrayNodeMutation) AddedServerPort() (r int, exists bool) {
+	v := m.addserver_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetServerPort resets all changes to the "server_port" field.
+func (m *XrayNodeMutation) ResetServerPort() {
+	m.server_port = nil
+	m.addserver_port = nil
+}
+
+// SetRawLink sets the "raw_link" field.
+func (m *XrayNodeMutation) SetRawLink(s string) {
+	m.raw_link = &s
+}
+
+// RawLink returns the value of the "raw_link" field in the mutation.
+func (m *XrayNodeMutation) RawLink() (r string, exists bool) {
+	v := m.raw_link
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRawLink returns the old "raw_link" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldRawLink(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRawLink is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRawLink requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRawLink: %w", err)
+	}
+	return oldValue.RawLink, nil
+}
+
+// ResetRawLink resets all changes to the "raw_link" field.
+func (m *XrayNodeMutation) ResetRawLink() {
+	m.raw_link = nil
+}
+
+// SetNodeHash sets the "node_hash" field.
+func (m *XrayNodeMutation) SetNodeHash(s string) {
+	m.node_hash = &s
+}
+
+// NodeHash returns the value of the "node_hash" field in the mutation.
+func (m *XrayNodeMutation) NodeHash() (r string, exists bool) {
+	v := m.node_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeHash returns the old "node_hash" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldNodeHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeHash: %w", err)
+	}
+	return oldValue.NodeHash, nil
+}
+
+// ResetNodeHash resets all changes to the "node_hash" field.
+func (m *XrayNodeMutation) ResetNodeHash() {
+	m.node_hash = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *XrayNodeMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *XrayNodeMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *XrayNodeMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetTLSEnabled sets the "tls_enabled" field.
+func (m *XrayNodeMutation) SetTLSEnabled(b bool) {
+	m.tls_enabled = &b
+}
+
+// TLSEnabled returns the value of the "tls_enabled" field in the mutation.
+func (m *XrayNodeMutation) TLSEnabled() (r bool, exists bool) {
+	v := m.tls_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTLSEnabled returns the old "tls_enabled" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldTLSEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTLSEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTLSEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTLSEnabled: %w", err)
+	}
+	return oldValue.TLSEnabled, nil
+}
+
+// ResetTLSEnabled resets all changes to the "tls_enabled" field.
+func (m *XrayNodeMutation) ResetTLSEnabled() {
+	m.tls_enabled = nil
+}
+
+// SetNetwork sets the "network" field.
+func (m *XrayNodeMutation) SetNetwork(s string) {
+	m.network = &s
+}
+
+// Network returns the value of the "network" field in the mutation.
+func (m *XrayNodeMutation) Network() (r string, exists bool) {
+	v := m.network
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNetwork returns the old "network" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldNetwork(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNetwork is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNetwork requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNetwork: %w", err)
+	}
+	return oldValue.Network, nil
+}
+
+// ResetNetwork resets all changes to the "network" field.
+func (m *XrayNodeMutation) ResetNetwork() {
+	m.network = nil
+}
+
+// SetSecurityMode sets the "security_mode" field.
+func (m *XrayNodeMutation) SetSecurityMode(s string) {
+	m.security_mode = &s
+}
+
+// SecurityMode returns the value of the "security_mode" field in the mutation.
+func (m *XrayNodeMutation) SecurityMode() (r string, exists bool) {
+	v := m.security_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecurityMode returns the old "security_mode" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldSecurityMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecurityMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecurityMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecurityMode: %w", err)
+	}
+	return oldValue.SecurityMode, nil
+}
+
+// ResetSecurityMode resets all changes to the "security_mode" field.
+func (m *XrayNodeMutation) ResetSecurityMode() {
+	m.security_mode = nil
+}
+
+// SetMetadataJSON sets the "metadata_json" field.
+func (m *XrayNodeMutation) SetMetadataJSON(value map[string]interface{}) {
+	m.metadata_json = &value
+}
+
+// MetadataJSON returns the value of the "metadata_json" field in the mutation.
+func (m *XrayNodeMutation) MetadataJSON() (r map[string]interface{}, exists bool) {
+	v := m.metadata_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetadataJSON returns the old "metadata_json" field's value of the XrayNode entity.
+// If the XrayNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XrayNodeMutation) OldMetadataJSON(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetadataJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetadataJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetadataJSON: %w", err)
+	}
+	return oldValue.MetadataJSON, nil
+}
+
+// ResetMetadataJSON resets all changes to the "metadata_json" field.
+func (m *XrayNodeMutation) ResetMetadataJSON() {
+	m.metadata_json = nil
+}
+
+// ClearSubscription clears the "subscription" edge to the XraySubscription entity.
+func (m *XrayNodeMutation) ClearSubscription() {
+	m.clearedsubscription = true
+	m.clearedFields[xraynode.FieldSubscriptionID] = struct{}{}
+}
+
+// SubscriptionCleared reports if the "subscription" edge to the XraySubscription entity was cleared.
+func (m *XrayNodeMutation) SubscriptionCleared() bool {
+	return m.clearedsubscription
+}
+
+// SubscriptionIDs returns the "subscription" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SubscriptionID instead. It exists only for internal usage by the builders.
+func (m *XrayNodeMutation) SubscriptionIDs() (ids []int64) {
+	if id := m.subscription; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSubscription resets all changes to the "subscription" edge.
+func (m *XrayNodeMutation) ResetSubscription() {
+	m.subscription = nil
+	m.clearedsubscription = false
+}
+
+// AddInstanceIDs adds the "instances" edge to the XrayInstance entity by ids.
+func (m *XrayNodeMutation) AddInstanceIDs(ids ...int64) {
+	if m.instances == nil {
+		m.instances = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.instances[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInstances clears the "instances" edge to the XrayInstance entity.
+func (m *XrayNodeMutation) ClearInstances() {
+	m.clearedinstances = true
+}
+
+// InstancesCleared reports if the "instances" edge to the XrayInstance entity was cleared.
+func (m *XrayNodeMutation) InstancesCleared() bool {
+	return m.clearedinstances
+}
+
+// RemoveInstanceIDs removes the "instances" edge to the XrayInstance entity by IDs.
+func (m *XrayNodeMutation) RemoveInstanceIDs(ids ...int64) {
+	if m.removedinstances == nil {
+		m.removedinstances = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.instances, ids[i])
+		m.removedinstances[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInstances returns the removed IDs of the "instances" edge to the XrayInstance entity.
+func (m *XrayNodeMutation) RemovedInstancesIDs() (ids []int64) {
+	for id := range m.removedinstances {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InstancesIDs returns the "instances" edge IDs in the mutation.
+func (m *XrayNodeMutation) InstancesIDs() (ids []int64) {
+	for id := range m.instances {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInstances resets all changes to the "instances" edge.
+func (m *XrayNodeMutation) ResetInstances() {
+	m.instances = nil
+	m.clearedinstances = false
+	m.removedinstances = nil
+}
+
+// Where appends a list predicates to the XrayNodeMutation builder.
+func (m *XrayNodeMutation) Where(ps ...predicate.XrayNode) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the XrayNodeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *XrayNodeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.XrayNode, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *XrayNodeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *XrayNodeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (XrayNode).
+func (m *XrayNodeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *XrayNodeMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.created_at != nil {
+		fields = append(fields, xraynode.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, xraynode.FieldUpdatedAt)
+	}
+	if m.subscription != nil {
+		fields = append(fields, xraynode.FieldSubscriptionID)
+	}
+	if m.name != nil {
+		fields = append(fields, xraynode.FieldName)
+	}
+	if m.protocol != nil {
+		fields = append(fields, xraynode.FieldProtocol)
+	}
+	if m.server != nil {
+		fields = append(fields, xraynode.FieldServer)
+	}
+	if m.server_port != nil {
+		fields = append(fields, xraynode.FieldServerPort)
+	}
+	if m.raw_link != nil {
+		fields = append(fields, xraynode.FieldRawLink)
+	}
+	if m.node_hash != nil {
+		fields = append(fields, xraynode.FieldNodeHash)
+	}
+	if m.enabled != nil {
+		fields = append(fields, xraynode.FieldEnabled)
+	}
+	if m.tls_enabled != nil {
+		fields = append(fields, xraynode.FieldTLSEnabled)
+	}
+	if m.network != nil {
+		fields = append(fields, xraynode.FieldNetwork)
+	}
+	if m.security_mode != nil {
+		fields = append(fields, xraynode.FieldSecurityMode)
+	}
+	if m.metadata_json != nil {
+		fields = append(fields, xraynode.FieldMetadataJSON)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *XrayNodeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case xraynode.FieldCreatedAt:
+		return m.CreatedAt()
+	case xraynode.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case xraynode.FieldSubscriptionID:
+		return m.SubscriptionID()
+	case xraynode.FieldName:
+		return m.Name()
+	case xraynode.FieldProtocol:
+		return m.Protocol()
+	case xraynode.FieldServer:
+		return m.Server()
+	case xraynode.FieldServerPort:
+		return m.ServerPort()
+	case xraynode.FieldRawLink:
+		return m.RawLink()
+	case xraynode.FieldNodeHash:
+		return m.NodeHash()
+	case xraynode.FieldEnabled:
+		return m.Enabled()
+	case xraynode.FieldTLSEnabled:
+		return m.TLSEnabled()
+	case xraynode.FieldNetwork:
+		return m.Network()
+	case xraynode.FieldSecurityMode:
+		return m.SecurityMode()
+	case xraynode.FieldMetadataJSON:
+		return m.MetadataJSON()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *XrayNodeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case xraynode.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case xraynode.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case xraynode.FieldSubscriptionID:
+		return m.OldSubscriptionID(ctx)
+	case xraynode.FieldName:
+		return m.OldName(ctx)
+	case xraynode.FieldProtocol:
+		return m.OldProtocol(ctx)
+	case xraynode.FieldServer:
+		return m.OldServer(ctx)
+	case xraynode.FieldServerPort:
+		return m.OldServerPort(ctx)
+	case xraynode.FieldRawLink:
+		return m.OldRawLink(ctx)
+	case xraynode.FieldNodeHash:
+		return m.OldNodeHash(ctx)
+	case xraynode.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case xraynode.FieldTLSEnabled:
+		return m.OldTLSEnabled(ctx)
+	case xraynode.FieldNetwork:
+		return m.OldNetwork(ctx)
+	case xraynode.FieldSecurityMode:
+		return m.OldSecurityMode(ctx)
+	case xraynode.FieldMetadataJSON:
+		return m.OldMetadataJSON(ctx)
+	}
+	return nil, fmt.Errorf("unknown XrayNode field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XrayNodeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case xraynode.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case xraynode.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case xraynode.FieldSubscriptionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriptionID(v)
+		return nil
+	case xraynode.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case xraynode.FieldProtocol:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProtocol(v)
+		return nil
+	case xraynode.FieldServer:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServer(v)
+		return nil
+	case xraynode.FieldServerPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServerPort(v)
+		return nil
+	case xraynode.FieldRawLink:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRawLink(v)
+		return nil
+	case xraynode.FieldNodeHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeHash(v)
+		return nil
+	case xraynode.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case xraynode.FieldTLSEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTLSEnabled(v)
+		return nil
+	case xraynode.FieldNetwork:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNetwork(v)
+		return nil
+	case xraynode.FieldSecurityMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecurityMode(v)
+		return nil
+	case xraynode.FieldMetadataJSON:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetadataJSON(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XrayNode field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *XrayNodeMutation) AddedFields() []string {
+	var fields []string
+	if m.addserver_port != nil {
+		fields = append(fields, xraynode.FieldServerPort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *XrayNodeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case xraynode.FieldServerPort:
+		return m.AddedServerPort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XrayNodeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case xraynode.FieldServerPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddServerPort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XrayNode numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *XrayNodeMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *XrayNodeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *XrayNodeMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown XrayNode nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *XrayNodeMutation) ResetField(name string) error {
+	switch name {
+	case xraynode.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case xraynode.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case xraynode.FieldSubscriptionID:
+		m.ResetSubscriptionID()
+		return nil
+	case xraynode.FieldName:
+		m.ResetName()
+		return nil
+	case xraynode.FieldProtocol:
+		m.ResetProtocol()
+		return nil
+	case xraynode.FieldServer:
+		m.ResetServer()
+		return nil
+	case xraynode.FieldServerPort:
+		m.ResetServerPort()
+		return nil
+	case xraynode.FieldRawLink:
+		m.ResetRawLink()
+		return nil
+	case xraynode.FieldNodeHash:
+		m.ResetNodeHash()
+		return nil
+	case xraynode.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case xraynode.FieldTLSEnabled:
+		m.ResetTLSEnabled()
+		return nil
+	case xraynode.FieldNetwork:
+		m.ResetNetwork()
+		return nil
+	case xraynode.FieldSecurityMode:
+		m.ResetSecurityMode()
+		return nil
+	case xraynode.FieldMetadataJSON:
+		m.ResetMetadataJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayNode field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *XrayNodeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.subscription != nil {
+		edges = append(edges, xraynode.EdgeSubscription)
+	}
+	if m.instances != nil {
+		edges = append(edges, xraynode.EdgeInstances)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *XrayNodeMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case xraynode.EdgeSubscription:
+		if id := m.subscription; id != nil {
+			return []ent.Value{*id}
+		}
+	case xraynode.EdgeInstances:
+		ids := make([]ent.Value, 0, len(m.instances))
+		for id := range m.instances {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *XrayNodeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.removedinstances != nil {
+		edges = append(edges, xraynode.EdgeInstances)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *XrayNodeMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case xraynode.EdgeInstances:
+		ids := make([]ent.Value, 0, len(m.removedinstances))
+		for id := range m.removedinstances {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *XrayNodeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedsubscription {
+		edges = append(edges, xraynode.EdgeSubscription)
+	}
+	if m.clearedinstances {
+		edges = append(edges, xraynode.EdgeInstances)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *XrayNodeMutation) EdgeCleared(name string) bool {
+	switch name {
+	case xraynode.EdgeSubscription:
+		return m.clearedsubscription
+	case xraynode.EdgeInstances:
+		return m.clearedinstances
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *XrayNodeMutation) ClearEdge(name string) error {
+	switch name {
+	case xraynode.EdgeSubscription:
+		m.ClearSubscription()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayNode unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *XrayNodeMutation) ResetEdge(name string) error {
+	switch name {
+	case xraynode.EdgeSubscription:
+		m.ResetSubscription()
+		return nil
+	case xraynode.EdgeInstances:
+		m.ResetInstances()
+		return nil
+	}
+	return fmt.Errorf("unknown XrayNode edge %s", name)
+}
+
+// XraySubscriptionMutation represents an operation that mutates the XraySubscription nodes in the graph.
+type XraySubscriptionMutation struct {
+	config
+	op                          Op
+	typ                         string
+	id                          *int64
+	created_at                  *time.Time
+	updated_at                  *time.Time
+	name                        *string
+	url                         *string
+	enabled                     *bool
+	user_agent                  *string
+	refresh_interval_minutes    *int
+	addrefresh_interval_minutes *int
+	last_sync_at                *time.Time
+	last_sync_status            *string
+	last_error                  *string
+	clearedFields               map[string]struct{}
+	nodes                       map[int64]struct{}
+	removednodes                map[int64]struct{}
+	clearednodes                bool
+	done                        bool
+	oldValue                    func(context.Context) (*XraySubscription, error)
+	predicates                  []predicate.XraySubscription
+}
+
+var _ ent.Mutation = (*XraySubscriptionMutation)(nil)
+
+// xraysubscriptionOption allows management of the mutation configuration using functional options.
+type xraysubscriptionOption func(*XraySubscriptionMutation)
+
+// newXraySubscriptionMutation creates new mutation for the XraySubscription entity.
+func newXraySubscriptionMutation(c config, op Op, opts ...xraysubscriptionOption) *XraySubscriptionMutation {
+	m := &XraySubscriptionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeXraySubscription,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withXraySubscriptionID sets the ID field of the mutation.
+func withXraySubscriptionID(id int64) xraysubscriptionOption {
+	return func(m *XraySubscriptionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *XraySubscription
+		)
+		m.oldValue = func(ctx context.Context) (*XraySubscription, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().XraySubscription.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withXraySubscription sets the old XraySubscription of the mutation.
+func withXraySubscription(node *XraySubscription) xraysubscriptionOption {
+	return func(m *XraySubscriptionMutation) {
+		m.oldValue = func(context.Context) (*XraySubscription, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m XraySubscriptionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m XraySubscriptionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *XraySubscriptionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *XraySubscriptionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().XraySubscription.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *XraySubscriptionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *XraySubscriptionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *XraySubscriptionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *XraySubscriptionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *XraySubscriptionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *XraySubscriptionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *XraySubscriptionMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *XraySubscriptionMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *XraySubscriptionMutation) ResetName() {
+	m.name = nil
+}
+
+// SetURL sets the "url" field.
+func (m *XraySubscriptionMutation) SetURL(s string) {
+	m.url = &s
+}
+
+// URL returns the value of the "url" field in the mutation.
+func (m *XraySubscriptionMutation) URL() (r string, exists bool) {
+	v := m.url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldURL returns the old "url" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldURL: %w", err)
+	}
+	return oldValue.URL, nil
+}
+
+// ResetURL resets all changes to the "url" field.
+func (m *XraySubscriptionMutation) ResetURL() {
+	m.url = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *XraySubscriptionMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *XraySubscriptionMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *XraySubscriptionMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetUserAgent sets the "user_agent" field.
+func (m *XraySubscriptionMutation) SetUserAgent(s string) {
+	m.user_agent = &s
+}
+
+// UserAgent returns the value of the "user_agent" field in the mutation.
+func (m *XraySubscriptionMutation) UserAgent() (r string, exists bool) {
+	v := m.user_agent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserAgent returns the old "user_agent" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldUserAgent(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserAgent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserAgent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserAgent: %w", err)
+	}
+	return oldValue.UserAgent, nil
+}
+
+// ResetUserAgent resets all changes to the "user_agent" field.
+func (m *XraySubscriptionMutation) ResetUserAgent() {
+	m.user_agent = nil
+}
+
+// SetRefreshIntervalMinutes sets the "refresh_interval_minutes" field.
+func (m *XraySubscriptionMutation) SetRefreshIntervalMinutes(i int) {
+	m.refresh_interval_minutes = &i
+	m.addrefresh_interval_minutes = nil
+}
+
+// RefreshIntervalMinutes returns the value of the "refresh_interval_minutes" field in the mutation.
+func (m *XraySubscriptionMutation) RefreshIntervalMinutes() (r int, exists bool) {
+	v := m.refresh_interval_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefreshIntervalMinutes returns the old "refresh_interval_minutes" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldRefreshIntervalMinutes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefreshIntervalMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefreshIntervalMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefreshIntervalMinutes: %w", err)
+	}
+	return oldValue.RefreshIntervalMinutes, nil
+}
+
+// AddRefreshIntervalMinutes adds i to the "refresh_interval_minutes" field.
+func (m *XraySubscriptionMutation) AddRefreshIntervalMinutes(i int) {
+	if m.addrefresh_interval_minutes != nil {
+		*m.addrefresh_interval_minutes += i
+	} else {
+		m.addrefresh_interval_minutes = &i
+	}
+}
+
+// AddedRefreshIntervalMinutes returns the value that was added to the "refresh_interval_minutes" field in this mutation.
+func (m *XraySubscriptionMutation) AddedRefreshIntervalMinutes() (r int, exists bool) {
+	v := m.addrefresh_interval_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRefreshIntervalMinutes resets all changes to the "refresh_interval_minutes" field.
+func (m *XraySubscriptionMutation) ResetRefreshIntervalMinutes() {
+	m.refresh_interval_minutes = nil
+	m.addrefresh_interval_minutes = nil
+}
+
+// SetLastSyncAt sets the "last_sync_at" field.
+func (m *XraySubscriptionMutation) SetLastSyncAt(t time.Time) {
+	m.last_sync_at = &t
+}
+
+// LastSyncAt returns the value of the "last_sync_at" field in the mutation.
+func (m *XraySubscriptionMutation) LastSyncAt() (r time.Time, exists bool) {
+	v := m.last_sync_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSyncAt returns the old "last_sync_at" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldLastSyncAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSyncAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSyncAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSyncAt: %w", err)
+	}
+	return oldValue.LastSyncAt, nil
+}
+
+// ClearLastSyncAt clears the value of the "last_sync_at" field.
+func (m *XraySubscriptionMutation) ClearLastSyncAt() {
+	m.last_sync_at = nil
+	m.clearedFields[xraysubscription.FieldLastSyncAt] = struct{}{}
+}
+
+// LastSyncAtCleared returns if the "last_sync_at" field was cleared in this mutation.
+func (m *XraySubscriptionMutation) LastSyncAtCleared() bool {
+	_, ok := m.clearedFields[xraysubscription.FieldLastSyncAt]
+	return ok
+}
+
+// ResetLastSyncAt resets all changes to the "last_sync_at" field.
+func (m *XraySubscriptionMutation) ResetLastSyncAt() {
+	m.last_sync_at = nil
+	delete(m.clearedFields, xraysubscription.FieldLastSyncAt)
+}
+
+// SetLastSyncStatus sets the "last_sync_status" field.
+func (m *XraySubscriptionMutation) SetLastSyncStatus(s string) {
+	m.last_sync_status = &s
+}
+
+// LastSyncStatus returns the value of the "last_sync_status" field in the mutation.
+func (m *XraySubscriptionMutation) LastSyncStatus() (r string, exists bool) {
+	v := m.last_sync_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSyncStatus returns the old "last_sync_status" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldLastSyncStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSyncStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSyncStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSyncStatus: %w", err)
+	}
+	return oldValue.LastSyncStatus, nil
+}
+
+// ResetLastSyncStatus resets all changes to the "last_sync_status" field.
+func (m *XraySubscriptionMutation) ResetLastSyncStatus() {
+	m.last_sync_status = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *XraySubscriptionMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *XraySubscriptionMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the XraySubscription entity.
+// If the XraySubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *XraySubscriptionMutation) OldLastError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ClearLastError clears the value of the "last_error" field.
+func (m *XraySubscriptionMutation) ClearLastError() {
+	m.last_error = nil
+	m.clearedFields[xraysubscription.FieldLastError] = struct{}{}
+}
+
+// LastErrorCleared returns if the "last_error" field was cleared in this mutation.
+func (m *XraySubscriptionMutation) LastErrorCleared() bool {
+	_, ok := m.clearedFields[xraysubscription.FieldLastError]
+	return ok
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *XraySubscriptionMutation) ResetLastError() {
+	m.last_error = nil
+	delete(m.clearedFields, xraysubscription.FieldLastError)
+}
+
+// AddNodeIDs adds the "nodes" edge to the XrayNode entity by ids.
+func (m *XraySubscriptionMutation) AddNodeIDs(ids ...int64) {
+	if m.nodes == nil {
+		m.nodes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.nodes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearNodes clears the "nodes" edge to the XrayNode entity.
+func (m *XraySubscriptionMutation) ClearNodes() {
+	m.clearednodes = true
+}
+
+// NodesCleared reports if the "nodes" edge to the XrayNode entity was cleared.
+func (m *XraySubscriptionMutation) NodesCleared() bool {
+	return m.clearednodes
+}
+
+// RemoveNodeIDs removes the "nodes" edge to the XrayNode entity by IDs.
+func (m *XraySubscriptionMutation) RemoveNodeIDs(ids ...int64) {
+	if m.removednodes == nil {
+		m.removednodes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.nodes, ids[i])
+		m.removednodes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedNodes returns the removed IDs of the "nodes" edge to the XrayNode entity.
+func (m *XraySubscriptionMutation) RemovedNodesIDs() (ids []int64) {
+	for id := range m.removednodes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// NodesIDs returns the "nodes" edge IDs in the mutation.
+func (m *XraySubscriptionMutation) NodesIDs() (ids []int64) {
+	for id := range m.nodes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetNodes resets all changes to the "nodes" edge.
+func (m *XraySubscriptionMutation) ResetNodes() {
+	m.nodes = nil
+	m.clearednodes = false
+	m.removednodes = nil
+}
+
+// Where appends a list predicates to the XraySubscriptionMutation builder.
+func (m *XraySubscriptionMutation) Where(ps ...predicate.XraySubscription) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the XraySubscriptionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *XraySubscriptionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.XraySubscription, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *XraySubscriptionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *XraySubscriptionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (XraySubscription).
+func (m *XraySubscriptionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *XraySubscriptionMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, xraysubscription.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, xraysubscription.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, xraysubscription.FieldName)
+	}
+	if m.url != nil {
+		fields = append(fields, xraysubscription.FieldURL)
+	}
+	if m.enabled != nil {
+		fields = append(fields, xraysubscription.FieldEnabled)
+	}
+	if m.user_agent != nil {
+		fields = append(fields, xraysubscription.FieldUserAgent)
+	}
+	if m.refresh_interval_minutes != nil {
+		fields = append(fields, xraysubscription.FieldRefreshIntervalMinutes)
+	}
+	if m.last_sync_at != nil {
+		fields = append(fields, xraysubscription.FieldLastSyncAt)
+	}
+	if m.last_sync_status != nil {
+		fields = append(fields, xraysubscription.FieldLastSyncStatus)
+	}
+	if m.last_error != nil {
+		fields = append(fields, xraysubscription.FieldLastError)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *XraySubscriptionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case xraysubscription.FieldCreatedAt:
+		return m.CreatedAt()
+	case xraysubscription.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case xraysubscription.FieldName:
+		return m.Name()
+	case xraysubscription.FieldURL:
+		return m.URL()
+	case xraysubscription.FieldEnabled:
+		return m.Enabled()
+	case xraysubscription.FieldUserAgent:
+		return m.UserAgent()
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		return m.RefreshIntervalMinutes()
+	case xraysubscription.FieldLastSyncAt:
+		return m.LastSyncAt()
+	case xraysubscription.FieldLastSyncStatus:
+		return m.LastSyncStatus()
+	case xraysubscription.FieldLastError:
+		return m.LastError()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *XraySubscriptionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case xraysubscription.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case xraysubscription.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case xraysubscription.FieldName:
+		return m.OldName(ctx)
+	case xraysubscription.FieldURL:
+		return m.OldURL(ctx)
+	case xraysubscription.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case xraysubscription.FieldUserAgent:
+		return m.OldUserAgent(ctx)
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		return m.OldRefreshIntervalMinutes(ctx)
+	case xraysubscription.FieldLastSyncAt:
+		return m.OldLastSyncAt(ctx)
+	case xraysubscription.FieldLastSyncStatus:
+		return m.OldLastSyncStatus(ctx)
+	case xraysubscription.FieldLastError:
+		return m.OldLastError(ctx)
+	}
+	return nil, fmt.Errorf("unknown XraySubscription field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XraySubscriptionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case xraysubscription.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case xraysubscription.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case xraysubscription.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case xraysubscription.FieldURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetURL(v)
+		return nil
+	case xraysubscription.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case xraysubscription.FieldUserAgent:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserAgent(v)
+		return nil
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefreshIntervalMinutes(v)
+		return nil
+	case xraysubscription.FieldLastSyncAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSyncAt(v)
+		return nil
+	case xraysubscription.FieldLastSyncStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSyncStatus(v)
+		return nil
+	case xraysubscription.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XraySubscription field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *XraySubscriptionMutation) AddedFields() []string {
+	var fields []string
+	if m.addrefresh_interval_minutes != nil {
+		fields = append(fields, xraysubscription.FieldRefreshIntervalMinutes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *XraySubscriptionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		return m.AddedRefreshIntervalMinutes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *XraySubscriptionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRefreshIntervalMinutes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown XraySubscription numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *XraySubscriptionMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(xraysubscription.FieldLastSyncAt) {
+		fields = append(fields, xraysubscription.FieldLastSyncAt)
+	}
+	if m.FieldCleared(xraysubscription.FieldLastError) {
+		fields = append(fields, xraysubscription.FieldLastError)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *XraySubscriptionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *XraySubscriptionMutation) ClearField(name string) error {
+	switch name {
+	case xraysubscription.FieldLastSyncAt:
+		m.ClearLastSyncAt()
+		return nil
+	case xraysubscription.FieldLastError:
+		m.ClearLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown XraySubscription nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *XraySubscriptionMutation) ResetField(name string) error {
+	switch name {
+	case xraysubscription.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case xraysubscription.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case xraysubscription.FieldName:
+		m.ResetName()
+		return nil
+	case xraysubscription.FieldURL:
+		m.ResetURL()
+		return nil
+	case xraysubscription.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case xraysubscription.FieldUserAgent:
+		m.ResetUserAgent()
+		return nil
+	case xraysubscription.FieldRefreshIntervalMinutes:
+		m.ResetRefreshIntervalMinutes()
+		return nil
+	case xraysubscription.FieldLastSyncAt:
+		m.ResetLastSyncAt()
+		return nil
+	case xraysubscription.FieldLastSyncStatus:
+		m.ResetLastSyncStatus()
+		return nil
+	case xraysubscription.FieldLastError:
+		m.ResetLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown XraySubscription field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *XraySubscriptionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.nodes != nil {
+		edges = append(edges, xraysubscription.EdgeNodes)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *XraySubscriptionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case xraysubscription.EdgeNodes:
+		ids := make([]ent.Value, 0, len(m.nodes))
+		for id := range m.nodes {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *XraySubscriptionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removednodes != nil {
+		edges = append(edges, xraysubscription.EdgeNodes)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *XraySubscriptionMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case xraysubscription.EdgeNodes:
+		ids := make([]ent.Value, 0, len(m.removednodes))
+		for id := range m.removednodes {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *XraySubscriptionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearednodes {
+		edges = append(edges, xraysubscription.EdgeNodes)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *XraySubscriptionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case xraysubscription.EdgeNodes:
+		return m.clearednodes
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *XraySubscriptionMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown XraySubscription unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *XraySubscriptionMutation) ResetEdge(name string) error {
+	switch name {
+	case xraysubscription.EdgeNodes:
+		m.ResetNodes()
+		return nil
+	}
+	return fmt.Errorf("unknown XraySubscription edge %s", name)
 }

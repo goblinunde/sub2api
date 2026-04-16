@@ -342,6 +342,7 @@ export default {
     groups: 'Groups',
     channels: 'Channels',
     subscriptions: 'Subscriptions',
+    xraySubscriptions: 'Xray Subscriptions',
     accounts: 'Accounts',
     proxies: 'Proxies',
     redeemCodes: 'Redeem Codes',
@@ -2003,6 +2004,152 @@ export default {
           revokeDesc: 'Immediately terminate the subscription (irreversible)'
         },
         tip: 'Tip: Only groups with billing type "Subscription" and status "Active" appear in the group dropdown. If no options are available, create one in Group Management first.'
+      }
+    },
+
+    xraySubscriptions: {
+      title: 'Xray Subscriptions',
+      introTag: 'Xray',
+      heroDescription: 'Import remote Xray subscription feeds, inspect parsed nodes, and manage local Xray runtime instances from one place.',
+      summary: {
+        subscriptions: 'Subscriptions',
+        nodes: 'Nodes',
+        instances: 'Instances',
+        defaultInstance: 'Default Instance',
+        none: 'Not set'
+      },
+      unavailable: {
+        title: 'Xray admin API is not available',
+        description: 'The current backend process does not expose /api/v1/admin/xray routes yet. Restart or deploy the backend built from the matching code before using this page.'
+      },
+      actions: {
+        openSettings: 'Open Settings',
+        openBillingSubscriptions: 'Open Billing Subscriptions',
+        sync: 'Sync',
+        start: 'Start',
+        stop: 'Stop',
+        setDefault: 'Set Default'
+      },
+      subscriptions: {
+        title: 'Subscription Feeds',
+        description: 'Manage remote subscription sources and keep their node lists synchronized.',
+        create: 'Create Subscription',
+        createTitle: 'Create Xray Subscription',
+        editTitle: 'Edit Xray Subscription',
+        emptyTitle: 'No Xray subscriptions yet',
+        emptyDescription: 'Add a subscription URL to start parsing nodes and creating runtime instances.',
+        table: {
+          sync: 'Sync Status',
+          nodes: 'Nodes',
+          interval: 'Refresh'
+        },
+        everyMinutes: 'Every {count} min',
+        details: {
+          url: 'Source URL',
+          userAgent: 'User-Agent',
+          syncStatus: 'Last Sync',
+          lastError: 'Last Error'
+        },
+        noError: 'No sync error',
+        form: {
+          url: 'Subscription URL',
+          userAgent: 'User-Agent',
+          refreshInterval: 'Refresh Interval (minutes)',
+          enabled: 'Enable this subscription'
+        }
+      },
+      nodes: {
+        title: 'Nodes',
+        total: '{count} nodes',
+        emptyTitle: 'Select a subscription',
+        emptyDescription: 'Choose a subscription to inspect its parsed nodes.',
+        emptyForSubscriptionTitle: 'No nodes yet',
+        emptyForSubscriptionDescription: 'Sync this subscription to fetch and parse nodes.',
+        table: {
+          protocol: 'Protocol',
+          server: 'Server',
+          security: 'Security'
+        },
+        rawLink: 'Raw Link',
+        metadata: 'Metadata',
+        noMetadata: 'No metadata available',
+        tlsEnabled: 'TLS',
+        tlsDisabled: 'No TLS'
+      },
+      instances: {
+        title: 'Runtime Instances',
+        description: 'Create local socks5 Xray runtime instances from any parsed node.',
+        create: 'Create Instance',
+        createTitle: 'Create Xray Instance',
+        editTitle: 'Edit Xray Instance',
+        emptyTitle: 'No runtime instances yet',
+        emptyDescription: 'Create an instance after at least one node has been imported.',
+        table: {
+          node: 'Node',
+          listen: 'Listen',
+          flags: 'Flags'
+        },
+        defaultBadge: 'Default',
+        noError: 'No runtime error',
+        autoStartEnabled: 'Auto start',
+        autoStartDisabled: 'Manual start',
+        form: {
+          node: 'Node',
+          listenHost: 'Listen Host',
+          listenPort: 'Listen Port',
+          inboundType: 'Inbound Type',
+          enabled: 'Enable this instance',
+          autoStart: 'Start automatically',
+          isDefault: 'Make this the default instance'
+        }
+      },
+      status: {
+        sync: {
+          never: 'Never synced',
+          success: 'Synced',
+          error: 'Sync failed'
+        },
+        instance: {
+          stopped: 'Stopped',
+          starting: 'Starting',
+          running: 'Running',
+          error: 'Error',
+          stopping: 'Stopping'
+        }
+      },
+      confirm: {
+        deleteSubscriptionTitle: 'Delete subscription',
+        deleteSubscriptionMessage: 'Delete subscription "{name}" and its related nodes/instances?',
+        deleteInstanceTitle: 'Delete instance',
+        deleteInstanceMessage: 'Delete runtime instance "{name}"?'
+      },
+      validation: {
+        subscriptionNameRequired: 'Subscription name is required',
+        subscriptionUrlRequired: 'Subscription URL is required',
+        refreshIntervalInvalid: 'Refresh interval must be greater than 0',
+        instanceNameRequired: 'Instance name is required',
+        instanceNodeRequired: 'Please select a node',
+        listenHostRequired: 'Listen host is required',
+        listenPortInvalid: 'Listen port must be greater than 0'
+      },
+      messages: {
+        loadFailed: 'Failed to load Xray resources',
+        subscriptionCreated: 'Subscription created',
+        subscriptionUpdated: 'Subscription updated',
+        subscriptionDeleted: 'Subscription deleted',
+        subscriptionSaveFailed: 'Failed to save subscription',
+        subscriptionDeleteFailed: 'Failed to delete subscription',
+        subscriptionSynced: 'Subscription synced',
+        subscriptionSyncFailed: 'Failed to sync subscription',
+        instanceCreated: 'Instance created',
+        instanceUpdated: 'Instance updated',
+        instanceDeleted: 'Instance deleted',
+        instanceSaveFailed: 'Failed to save instance',
+        instanceDeleteFailed: 'Failed to delete instance',
+        instanceStarted: 'Instance started',
+        instanceStopped: 'Instance stopped',
+        defaultInstanceSet: 'Default instance updated',
+        instanceActionFailed: 'Failed to update instance state'
       }
     },
 
@@ -4412,6 +4559,14 @@ export default {
         description: 'Control API Key scheduling behavior',
         allowUngroupedKey: 'Allow Ungrouped Key Scheduling',
         allowUngroupedKeyHint: 'When disabled, API Keys not assigned to any group cannot make requests (403 Forbidden). Keep disabled to ensure all Keys belong to a specific group.'
+      },
+      managedOutbound: {
+        title: 'Managed Outbound Defaults',
+        description: 'Configure fallback outbound routing for accounts without a dedicated Xray binding',
+        defaultXrayInstanceId: 'Default Xray Instance ID',
+        defaultXrayInstanceIdPlaceholder: '0',
+        defaultXrayInstanceIdHint:
+          'When greater than 0, the gateway will try to use this Xray instance for accounts that do not set xray_instance_id. Leave empty or set 0 to disable.'
       },
       gatewayForwarding: {
         title: 'Request Forwarding',

@@ -44,6 +44,7 @@ Sub2API is an AI API gateway platform designed to distribute and manage API quot
 - **Rate Limiting** - Configurable request and token rate limits
 - **Built-in Payment System** - Supports EasyPay, Alipay, WeChat Pay, and Stripe for user self-service top-up, no separate payment service needed ([Configuration Guide](docs/PAYMENT.md))
 - **Admin Dashboard** - Web interface for monitoring and management
+- **Managed Xray Runtime** - Import Xray subscriptions, inspect parsed nodes, create local SOCKS5 runtime instances, and bind them per account or as the gateway default outbound
 - **External System Integration** - Embed external systems (e.g. ticketing) via iframe to extend the admin dashboard
 
 ## ❤️ Sponsors
@@ -507,6 +508,26 @@ cd frontend
 pnpm run dev
 ```
 
+#### Local Dev Stack Script
+
+Use the helper script when you want one command to validate dependencies and start the backend and frontend together.
+
+```bash
+# Start backend + frontend with environment checks
+bash scripts/dev-stack.sh start
+
+# Include managed Xray runtime in local development
+bash scripts/dev-stack.sh start --with-xray
+
+# Validate dependencies and configuration without starting processes
+bash scripts/dev-stack.sh check --with-xray
+```
+
+Notes:
+- The script stores temporary runtime state in `.dev-run/`.
+- When `--with-xray` is enabled, it reuses `XRAY_BIN` / `XRAY_BINARY_PATH` if provided, otherwise it will try `xray` from `PATH`.
+- Use `bash scripts/test-dev-stack.sh` to run the smoke checks for the dev-stack helper.
+
 #### Code Generation
 
 When editing `backend/ent/schema`, regenerate Ent + Wire:
@@ -581,6 +602,10 @@ sub2api/
 │       ├── stores/           # State management
 │       ├── views/            # Page components
 │       └── components/       # Reusable components
+│
+├── scripts/                  # Local development helpers
+│   ├── dev-stack.sh          # Start/check backend + frontend (+ optional Xray)
+│   └── test-dev-stack.sh     # Smoke tests for the dev-stack helper
 │
 └── deploy/                   # Deployment files
     ├── docker-compose.yml    # Docker Compose configuration

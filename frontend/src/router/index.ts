@@ -360,6 +360,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/xray-subscriptions',
+    name: 'AdminXraySubscriptions',
+    component: () => import('@/views/admin/XraySubscriptionsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Xray Subscriptions',
+      titleKey: 'admin.xraySubscriptions.title',
+      descriptionKey: 'admin.xraySubscriptions.description'
+    }
+  },
+  {
     path: '/admin/accounts',
     name: 'AdminAccounts',
     component: () => import('@/views/admin/AccountsView.vue'),
@@ -614,6 +626,7 @@ router.beforeEach((to, _from, next) => {
     const restrictedPaths = [
       '/admin/groups',
       '/admin/subscriptions',
+      '/admin/xray-subscriptions',
       '/admin/redeem',
       '/subscriptions',
       '/redeem'

@@ -66,6 +66,12 @@ type Tx struct {
 	UserAttributeValue *UserAttributeValueClient
 	// UserSubscription is the client for interacting with the UserSubscription builders.
 	UserSubscription *UserSubscriptionClient
+	// XrayInstance is the client for interacting with the XrayInstance builders.
+	XrayInstance *XrayInstanceClient
+	// XrayNode is the client for interacting with the XrayNode builders.
+	XrayNode *XrayNodeClient
+	// XraySubscription is the client for interacting with the XraySubscription builders.
+	XraySubscription *XraySubscriptionClient
 
 	// lazily loaded.
 	client     *Client
@@ -223,6 +229,9 @@ func (tx *Tx) init() {
 	tx.UserAttributeDefinition = NewUserAttributeDefinitionClient(tx.config)
 	tx.UserAttributeValue = NewUserAttributeValueClient(tx.config)
 	tx.UserSubscription = NewUserSubscriptionClient(tx.config)
+	tx.XrayInstance = NewXrayInstanceClient(tx.config)
+	tx.XrayNode = NewXrayNodeClient(tx.config)
+	tx.XraySubscription = NewXraySubscriptionClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

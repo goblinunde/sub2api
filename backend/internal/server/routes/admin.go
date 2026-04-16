@@ -68,6 +68,9 @@ func RegisterAdminRoutes(
 		// 订阅管理
 		registerSubscriptionRoutes(admin, h)
 
+		// Xray 管理
+		registerXrayRoutes(admin, h)
+
 		// 使用记录管理
 		registerUsageRoutes(admin, h)
 
@@ -293,6 +296,30 @@ func registerAccountRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
 		accounts.POST("/exchange-setup-token-code", h.Admin.OAuth.ExchangeSetupTokenCode)
 		accounts.POST("/cookie-auth", h.Admin.OAuth.CookieAuth)
 		accounts.POST("/setup-token-cookie-auth", h.Admin.OAuth.SetupTokenCookieAuth)
+	}
+}
+
+func registerXrayRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
+	xray := admin.Group("/xray")
+	{
+		xray.GET("/subscriptions", h.Admin.Xray.ListSubscriptions)
+		xray.GET("/subscriptions/:id", h.Admin.Xray.GetSubscription)
+		xray.POST("/subscriptions", h.Admin.Xray.CreateSubscription)
+		xray.PUT("/subscriptions/:id", h.Admin.Xray.UpdateSubscription)
+		xray.DELETE("/subscriptions/:id", h.Admin.Xray.DeleteSubscription)
+		xray.POST("/subscriptions/:id/sync", h.Admin.Xray.SyncSubscription)
+		xray.GET("/subscriptions/:id/nodes", h.Admin.Xray.ListNodesBySubscription)
+
+		xray.GET("/nodes/:id", h.Admin.Xray.GetNode)
+
+		xray.GET("/instances", h.Admin.Xray.ListInstances)
+		xray.GET("/instances/:id", h.Admin.Xray.GetInstance)
+		xray.POST("/instances", h.Admin.Xray.CreateInstance)
+		xray.PUT("/instances/:id", h.Admin.Xray.UpdateInstance)
+		xray.DELETE("/instances/:id", h.Admin.Xray.DeleteInstance)
+		xray.POST("/instances/:id/start", h.Admin.Xray.StartInstance)
+		xray.POST("/instances/:id/stop", h.Admin.Xray.StopInstance)
+		xray.POST("/instances/:id/set-default", h.Admin.Xray.SetDefaultInstance)
 	}
 }
 

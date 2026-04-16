@@ -95,6 +95,11 @@ func ProxyID(v int64) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldProxyID, v))
 }
 
+// XrayInstanceID applies equality check predicate on the "xray_instance_id" field. It's identical to XrayInstanceIDEQ.
+func XrayInstanceID(v int64) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldXrayInstanceID, v))
+}
+
 // Concurrency applies equality check predicate on the "concurrency" field. It's identical to ConcurrencyEQ.
 func Concurrency(v int) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldConcurrency, v))
@@ -613,6 +618,36 @@ func ProxyIDIsNil() predicate.Account {
 // ProxyIDNotNil applies the NotNil predicate on the "proxy_id" field.
 func ProxyIDNotNil() predicate.Account {
 	return predicate.Account(sql.FieldNotNull(FieldProxyID))
+}
+
+// XrayInstanceIDEQ applies the EQ predicate on the "xray_instance_id" field.
+func XrayInstanceIDEQ(v int64) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldXrayInstanceID, v))
+}
+
+// XrayInstanceIDNEQ applies the NEQ predicate on the "xray_instance_id" field.
+func XrayInstanceIDNEQ(v int64) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldXrayInstanceID, v))
+}
+
+// XrayInstanceIDIn applies the In predicate on the "xray_instance_id" field.
+func XrayInstanceIDIn(vs ...int64) predicate.Account {
+	return predicate.Account(sql.FieldIn(FieldXrayInstanceID, vs...))
+}
+
+// XrayInstanceIDNotIn applies the NotIn predicate on the "xray_instance_id" field.
+func XrayInstanceIDNotIn(vs ...int64) predicate.Account {
+	return predicate.Account(sql.FieldNotIn(FieldXrayInstanceID, vs...))
+}
+
+// XrayInstanceIDIsNil applies the IsNil predicate on the "xray_instance_id" field.
+func XrayInstanceIDIsNil() predicate.Account {
+	return predicate.Account(sql.FieldIsNull(FieldXrayInstanceID))
+}
+
+// XrayInstanceIDNotNil applies the NotNil predicate on the "xray_instance_id" field.
+func XrayInstanceIDNotNil() predicate.Account {
+	return predicate.Account(sql.FieldNotNull(FieldXrayInstanceID))
 }
 
 // ConcurrencyEQ applies the EQ predicate on the "concurrency" field.
@@ -1533,6 +1568,29 @@ func HasProxy() predicate.Account {
 func HasProxyWith(preds ...predicate.Proxy) predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
 		step := newProxyStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasXrayInstance applies the HasEdge predicate on the "xray_instance" edge.
+func HasXrayInstance() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, XrayInstanceTable, XrayInstanceColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasXrayInstanceWith applies the HasEdge predicate on the "xray_instance" edge with a given conditions (other predicates).
+func HasXrayInstanceWith(preds ...predicate.XrayInstance) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newXrayInstanceStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

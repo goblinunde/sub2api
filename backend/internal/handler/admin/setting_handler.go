@@ -174,6 +174,7 @@ func (h *SettingHandler) GetSettings(c *gin.Context) {
 		EnableFingerprintUnification:         settings.EnableFingerprintUnification,
 		EnableMetadataPassthrough:            settings.EnableMetadataPassthrough,
 		EnableCCHSigning:                     settings.EnableCCHSigning,
+		GatewayDefaultXrayInstanceID:         settings.GatewayDefaultXrayInstanceID,
 		WebSearchEmulationEnabled:            settings.WebSearchEmulationEnabled,
 		BalanceLowNotifyEnabled:              settings.BalanceLowNotifyEnabled,
 		BalanceLowNotifyThreshold:            settings.BalanceLowNotifyThreshold,
@@ -305,9 +306,10 @@ type UpdateSettingsRequest struct {
 	BackendModeEnabled bool `json:"backend_mode_enabled"`
 
 	// Gateway forwarding behavior
-	EnableFingerprintUnification *bool `json:"enable_fingerprint_unification"`
-	EnableMetadataPassthrough    *bool `json:"enable_metadata_passthrough"`
-	EnableCCHSigning             *bool `json:"enable_cch_signing"`
+	EnableFingerprintUnification *bool  `json:"enable_fingerprint_unification"`
+	EnableMetadataPassthrough    *bool  `json:"enable_metadata_passthrough"`
+	EnableCCHSigning             *bool  `json:"enable_cch_signing"`
+	GatewayDefaultXrayInstanceID *int64 `json:"gateway_default_xray_instance_id"`
 
 	// Balance low notification
 	BalanceLowNotifyEnabled     *bool                   `json:"balance_low_notify_enabled"`
@@ -893,6 +895,16 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 			}
 			return previousSettings.EnableCCHSigning
 		}(),
+		GatewayDefaultXrayInstanceID: func() *int64 {
+			if req.GatewayDefaultXrayInstanceID == nil {
+				return previousSettings.GatewayDefaultXrayInstanceID
+			}
+			if *req.GatewayDefaultXrayInstanceID <= 0 {
+				return nil
+			}
+			id := *req.GatewayDefaultXrayInstanceID
+			return &id
+		}(),
 		BalanceLowNotifyEnabled: func() bool {
 			if req.BalanceLowNotifyEnabled != nil {
 				return *req.BalanceLowNotifyEnabled
@@ -1069,6 +1081,7 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		EnableFingerprintUnification:         updatedSettings.EnableFingerprintUnification,
 		EnableMetadataPassthrough:            updatedSettings.EnableMetadataPassthrough,
 		EnableCCHSigning:                     updatedSettings.EnableCCHSigning,
+		GatewayDefaultXrayInstanceID:         updatedSettings.GatewayDefaultXrayInstanceID,
 		BalanceLowNotifyEnabled:              updatedSettings.BalanceLowNotifyEnabled,
 		BalanceLowNotifyThreshold:            updatedSettings.BalanceLowNotifyThreshold,
 		BalanceLowNotifyRechargeURL:          updatedSettings.BalanceLowNotifyRechargeURL,
@@ -1367,6 +1380,9 @@ func diffSettings(before *service.SystemSettings, after *service.SystemSettings,
 	if before.EnableCCHSigning != after.EnableCCHSigning {
 		changed = append(changed, "enable_cch_signing")
 	}
+	if !equalInt64Ptr(before.GatewayDefaultXrayInstanceID, after.GatewayDefaultXrayInstanceID) {
+		changed = append(changed, "gateway_default_xray_instance_id")
+	}
 	// Balance & quota notification
 	if before.BalanceLowNotifyEnabled != after.BalanceLowNotifyEnabled {
 		changed = append(changed, "balance_low_notify_enabled")
@@ -1437,6 +1453,13 @@ func equalIntSlice(a, b []int) bool {
 		}
 	}
 	return true
+}
+
+func equalInt64Ptr(a, b *int64) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
 }
 
 func equalNotifyEmailEntries(a, b []service.NotifyEmailEntry) bool {

@@ -117,7 +117,12 @@ backend/.installed
 tests
 CLAUDE.md
 .claude
+.dev-run/
 scripts
+!scripts/
+scripts/*
+!scripts/dev-stack.sh
+!scripts/test-dev-stack.sh
 .code-review-state
 #openspec/
 code-reviews/
@@ -134,4 +139,3 @@ docs/*
 frontend/coverage/
 aicodex
 output/
-

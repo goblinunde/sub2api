@@ -328,6 +328,8 @@ type OpenAIGatewayService struct {
 	resolver              *ModelPricingResolver
 	channelService        *ChannelService
 	balanceNotifyService  *BalanceNotifyService
+	settingRepo           SettingRepository
+	xrayInstanceRepo      XrayInstanceRepository
 
 	openaiWSPoolOnce              sync.Once
 	openaiWSStateStoreOnce        sync.Once
@@ -366,6 +368,8 @@ func NewOpenAIGatewayService(
 	resolver *ModelPricingResolver,
 	channelService *ChannelService,
 	balanceNotifyService *BalanceNotifyService,
+	settingRepo SettingRepository,
+	xrayInstanceRepo XrayInstanceRepository,
 ) *OpenAIGatewayService {
 	svc := &OpenAIGatewayService{
 		accountRepo:         accountRepo,
@@ -396,11 +400,20 @@ func NewOpenAIGatewayService(
 		resolver:              resolver,
 		channelService:        channelService,
 		balanceNotifyService:  balanceNotifyService,
+		settingRepo:           settingRepo,
+		xrayInstanceRepo:      xrayInstanceRepo,
 		responseHeaderFilter:  compileResponseHeaderFilter(cfg),
 		codexSnapshotThrottle: newAccountWriteThrottle(openAICodexSnapshotPersistMinInterval),
 	}
 	svc.logOpenAIWSModeBootstrap()
 	return svc
+}
+
+func (s *OpenAIGatewayService) resolveAccountProxyURL(ctx context.Context, account *Account) string {
+	if s == nil {
+		return resolveAccountProxyURL(account)
+	}
+	return resolveAccountProxyURLWithFallback(ctx, account, s.settingRepo, s.xrayInstanceRepo)
 }
 
 // ResolveChannelMapping 解析渠道级模型映射（代理到 ChannelService）
@@ -2314,10 +2327,7 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 		}
 
 		// Get proxy URL
-		proxyURL := ""
-		if account.ProxyID != nil && account.Proxy != nil {
-			proxyURL = account.Proxy.URL()
-		}
+		proxyURL := s.resolveAccountProxyURL(ctx, account)
 
 		// Send request
 		upstreamStart := time.Now()
@@ -2531,10 +2541,7 @@ func (s *OpenAIGatewayService) forwardOpenAIPassthrough(
 		return nil, err
 	}
 
-	proxyURL := ""
-	if account.ProxyID != nil && account.Proxy != nil {
-		proxyURL = account.Proxy.URL()
-	}
+	proxyURL := s.resolveAccountProxyURL(ctx, account)
 
 	setOpsUpstreamRequestBody(c, body)
 	if c != nil {
